@@ -1,0 +1,57 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as exemplo from '../exemplos/dados.js';
+import { montarPainel, separarFornecedores } from '../lib/calculos.js';
+import { lerServicos, lerControle } from '../lib/leitura.js';
+import { depara } from '../config/depara.js';
+
+const p = montarPainel(exemplo);
+const f = (nome) => p.fornecedores.find((x) => x.fornecedor === nome);
+
+test('separa serviços compostos sem quebrar o que está entre parênteses', () => {
+  assert.deepEqual(separarFornecedores('A R$ 1.260 + B R$ 160 (IDA + VOLTA) | C').map((x) => x.nome), ['A', 'B', 'C']);
+  assert.deepEqual(separarFornecedores('A R$ 945+ B').map((x) => x.nome), ['A', 'B']);
+});
+test('valor a definir e custo de guia não contam', () => {
+  assert.deepEqual(separarFornecedores('A R$ (A DEFINIR) + GUIA ATÉ 03 PAX R$ 50 = R$ 90'), [{ nome: 'A', temValor: false }]);
+});
+test('conta cada serviço uma vez e junta grafias com e sem acento', () => {
+  assert.equal(f('TÁXI AURORA').servicos, 3);
+  assert.equal(f('TÁXI AURORA').linhas, 4);
+  assert.equal(f('TÁXI AURORA').maisVendidos, 1);
+  assert.equal(f('TAXI AURORA'), undefined);
+});
+test('com linhas repetidas no controle, vale a mais avançada', () => {
+  assert.equal(f('TÁXI AURORA').recebido, true);
+  assert.deepEqual(f('TÁXI AURORA').conferir, ['Aparece 2 vezes no controle']);
+});
+test('fornecedor sem linha no controle fica fora do controle', () => {
+  assert.equal(f('QUADRI DUNA').grupo, 'Fora do controle');
+  assert.equal(f('QUADRI DUNA').linhasComValor, 1);
+});
+test('nota fiscal: acréscimo, correção confirmada, contradição e falta de informação', () => {
+  assert.equal(f('TÁXI AURORA').notaFiscal, 'Emite com acréscimo (10%)');
+  assert.equal(f('VAN DO CAIS').notaFiscal, 'Não emite');
+  assert.equal(f('BUGGY SOL').grupo, 'Ainda não enviou');
+  assert.ok(f('BUGGY SOL').conferir.includes('O controle diz “Não emite NF”, mas o fornecedor emite'));
+  assert.equal(f('TRILHA NORTE').notaFiscal, 'Não emite');
+});
+test('a correção de nota fiscal some quando a planilha muda', () => {
+  const notaFiscal = exemplo.notaFiscal.map((n) => (n.fornecedor === 'VAN DO CAIS' ? { ...n, status: 'EMITE' } : n));
+  const novo = montarPainel({ ...exemplo, notaFiscal });
+  assert.equal(novo.fornecedores.find((x) => x.fornecedor === 'VAN DO CAIS').notaFiscal, 'Emite');
+});
+test('resumo e listas', () => {
+  assert.equal(p.resumo.servicosTotal, 6);
+  assert.equal(p.resumo.servicosCobertos, 4);
+  assert.equal(p.resumo.controleRecebidos, 2);
+  assert.deepEqual(p.semServico.map((x) => x.fornecedor), ['Guia Horizonte']);
+});
+test('leitura junta colunas separadas pela linha', () => {
+  assert.deepEqual(lerServicos([['TÍTULO'], ['MV-001'], ['OS-002']], [[], ['A', '', 'B']]), [{ codigo: 'MV-001', cotacoes: ['A', 'B'] }, { codigo: 'OS-002', cotacoes: [] }]);
+  assert.equal(lerControle([['X', 'A'], ['X', 'B']], [['Solicitado', 'Recebido']])[1].recebido, '');
+});
+test('de-para sem ligação repetida', () => {
+  const vistos = depara.map((d) => d.controle);
+  assert.equal(new Set(vistos).size, vistos.length);
+});

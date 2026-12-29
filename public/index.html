@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Tarifários 2027 por fornecedor</title>
+  <link rel="icon" href="/icone.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/estilo.css">
+  <script src="/pagina.js" type="module"></script>
+</head>
+<body>
+  <main id="entrada" class="entrada" hidden>
+    <form id="form-senha" class="cartao">
+      <h1>Tarifários 2027</h1>
+      <label for="senha">Senha da equipe</label>
+      <input id="senha" type="password" autocomplete="current-password" required>
+      <button type="submit">Entrar</button>
+      <p id="erro-senha" class="erro" role="alert"></p>
+    </form>
+  </main>
+
+  <main id="painel" class="painel" hidden>
+    <header class="topo">
+      <div>
+        <h1>Tarifários 2027 por fornecedor</h1>
+        <p class="abertura">Entre os 10 fornecedores com mais serviços na Tabela de Prioritários, o total com tarifário recebido é <b data-r="top10Recebidos">—</b>. O maior ainda pendente é <b data-r="maiorPendente">—</b>, com <b data-r="maiorPendenteServicos">—</b> serviços.</p>
+      </div>
+      <div class="acoes">
+        <span id="atualizado" class="nota" role="status"></span>
+        <button id="atualizar" type="button">Atualizar</button>
+        <button id="sair" type="button" class="discreto">Sair</button>
+      </div>
+    </header>
+    <p id="aviso" class="aviso" role="alert" hidden></p>
+
+    <section class="numeros" aria-label="Números principais">
+      <div class="cartao"><span>Tarifários recebidos</span><b data-r="controleRecebidos">—</b><p class="nota">de <span data-r="controleTotal">—</span> linhas da aba Receptivos (coluna H)</p></div>
+      <div class="cartao"><span>Fornecedores com serviço que já enviaram</span><b data-r="fornecedoresRecebidos">—</b><p class="nota">de <span data-r="fornecedoresTotal">—</span> citados na aba Serviços 2027</p></div>
+      <div class="cartao"><span>Serviços com algum tarifário recebido</span><b data-r="servicosCobertos">—</b><p class="nota">de <span data-r="servicosTotal">—</span> serviços, quando ao menos um fornecedor dele já enviou</p></div>
+      <div class="cartao"><span>Fornecedores fora do controle</span><b data-r="foraDoControle">—</b><p class="nota">têm serviço na tabela, mas não aparecem na aba Receptivos</p></div>
+    </section>
+
+    <section class="cartao">
+      <h2>Os 20 fornecedores com mais serviços e a situação de cada um</h2>
+      <p class="nota">Serviços distintos em que o fornecedor aparece, incluindo os compostos.</p>
+      <p class="legenda"><span class="recebido">Recebido</span><span class="andamento">Ainda não enviou</span><span class="sem-nf">Não emite NF</span><span class="fora">Fora do controle</span></p>
+      <div id="g-ranking" class="grafico"></div>
+    </section>
+
+    <div class="duas">
+      <section class="cartao"><h2>Situação das solicitações</h2><p class="nota">Linhas da aba Receptivos por situação (coluna I).</p><div id="g-situacao" class="grafico"></div></section>
+      <section class="cartao"><h2>Recebidos por destino</h2><p class="nota">Tarifários recebidos sobre o total de fornecedores de cada destino.</p><div id="g-destino" class="grafico"></div></section>
+    </div>
+
+    <section class="cartao">
+      <h2>Lista completa para cobrança</h2>
+      <p class="nota">Ordenada por quantidade de serviços. “Linhas com valor” conta as linhas da tabela em que o fornecedor já tem preço ao lado do nome.</p>
+      <div class="filtros">
+        <select id="f-situacao" aria-label="Filtrar por situação">
+          <option value="">Todas as situações</option><option>Recebido</option><option>Ainda não enviou</option><option>Não emite NF</option><option>Fora do controle</option><option value="!">Só os que têm algo a conferir</option>
+        </select>
+        <select id="f-nf" aria-label="Filtrar por nota fiscal">
+          <option value="">Toda nota fiscal</option><option>Emite</option><option>Emite com acréscimo</option><option>Não emite</option><option value="?">Sem definição</option>
+        </select>
+        <input id="f-texto" type="search" placeholder="Buscar fornecedor" aria-label="Buscar fornecedor">
+        <span class="nota"><span id="quantos">—</span> fornecedores na lista</span>
+      </div>
+      <div class="rolagem" tabindex="0" role="region" aria-label="Lista de fornecedores">
+        <table>
+          <thead><tr><th class="n">#</th><th>Fornecedor</th><th class="n">Serviços</th><th class="n">Mais Vendidos</th><th>Recebido?</th><th>Situação</th><th>Nota fiscal</th><th>Previsão</th><th>Linhas com valor</th><th>Observações do controle</th><th>A conferir</th></tr></thead>
+          <tbody id="t-lista"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <details class="cartao">
+      <summary>Estão no controle, mas sem serviço na tabela (<span data-r="controleSemServico">—</span>)</summary>
+      <div class="rolagem">
+        <table class="estreita"><thead><tr><th>Fornecedor</th><th>Destino</th><th>Recebido?</th><th>Situação</th><th>Observações do controle</th></tr></thead><tbody id="t-sem"></tbody></table>
+      </div>
+    </details>
+  </main>
+</body>
+</html>

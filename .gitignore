@@ -1,0 +1,10 @@
+node_modules/
+.env
+.env.*
+!.env.example
+.vercel/
+*.xlsx
+*.csv
+*service-account*.json
+dados-reais/
+.claude/settings.local.json

@@ -1,0 +1,14 @@
+{
+  "name": "painel-tarifarios",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Painel de tarifários por fornecedor, lido ao vivo das planilhas do Google",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env scripts/servidor.js",
+    "demo": "node scripts/servidor.js --demo",
+    "resumo": "node --env-file-if-exists=.env scripts/resumo.js",
+    "test": "node --test testes/*.test.js"
+  }
+}
