@@ -50,8 +50,8 @@ h2 { font-size: 21px; font-weight: 800; line-height: 1.25; }
 .legenda { display: flex; flex-wrap: wrap; gap: 4px 22px; font-size: 15px; margin-top: 14px; }
 .legenda span { display: inline-flex; align-items: center; gap: 7px; }
 .paradas { display: flex; align-items: stretch; margin-top: 26px; }
-.parada { flex: 1 1 auto; min-width: 72px; display: flex; flex-direction: column; justify-content: flex-end; font: inherit; color: inherit; text-align: left; background: none; border: 0; padding: 0; cursor: pointer; }
-.parada .pilha { display: flex; flex-wrap: wrap-reverse; align-content: flex-start; gap: 3px; width: 67px; padding-bottom: 12px; }
+.parada { flex: 1 1 auto; min-width: min-content; display: flex; flex-direction: column; justify-content: flex-end; font: inherit; color: inherit; text-align: left; background: none; border: 0; padding: 0; cursor: pointer; }
+.parada .pilha { display: flex; flex-wrap: wrap-reverse; align-content: flex-start; gap: 3px; width: 67px; margin-right: 5px; padding-bottom: 12px; }
 .parada .linha { position: relative; height: 3px; background: var(--marinho); }
 .parada .linha::before { content: ""; position: absolute; left: 0; top: -5px; width: 13px; height: 13px; border-radius: 50%; background: #fff; border: 3px solid var(--marinho); }
 .parada.desvio .linha { background: repeating-linear-gradient(90deg, var(--traco) 0 5px, #fff 5px 9px); }

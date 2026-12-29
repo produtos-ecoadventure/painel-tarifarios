@@ -7,6 +7,7 @@ const ABAS = ['servicos', 'hospedagens', 'servicos-pagos', 'hospedagens-pagas', 
 // Endereços de versões anteriores da página.
 const APELIDOS = { geral: 'servicos', principais: 'servicos-pagos' };
 const estreita = matchMedia('(max-width: 1080px)');
+const media = matchMedia('(max-width: 1262px)'); // até aqui cabem 14 destinos lado a lado; acima, 15
 const semAcento = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
 let painel = null;
 let tudo = false;
@@ -59,7 +60,7 @@ function desenharRota(id, paradas) {
   const titulo = !faltam ? `${aberta?.nome}: todos já enviaram` : `${aberta.nome}: ${faltam === 1 ? 'falta 1' : `faltam ${faltam}`} de ${aberta.total}`;
   const nomes = aberta && el('div', 'nomes', el('h3', '', titulo),
     el('ul', '', ...aberta.fornecedores.map((f) => el('li', '', marca(f.grupo), f.nome))));
-  const percurso = el('div', `paradas${estreita.matches || paradas.length > 14 ? ' vertical' : ''}`, ...botoes);
+  const percurso = el('div', `paradas${estreita.matches || paradas.length > (media.matches ? 14 : 15) ? ' vertical' : ''}`, ...botoes);
   percurso.style.setProperty('--linhas', Math.ceil(paradas.length / 2));
   $(id).replaceChildren(
     el('div', 'legenda', ...grupos.map((g) => el('span', '', marca(g), LEGENDA[g]))),
@@ -272,7 +273,7 @@ for (const p of Object.keys(LISTAS)) {
   $(`${p}-texto`).addEventListener('input', () => painel && desenharPorPrioridade(p));
   $(`${p}-mais`).addEventListener('click', () => { abertasListas[p] = true; desenharPorPrioridade(p); });
 }
-estreita.addEventListener('change', () => painel && desenharRotas());
+for (const m of [estreita, media]) m.addEventListener('change', () => painel && desenharRotas());
 for (const b of document.querySelectorAll('[role="tab"]')) {
   b.addEventListener('click', () => { history.replaceState(null, '', `#${b.getAttribute('aria-controls')}`); abaDoEndereco(); });
   b.addEventListener('keydown', (ev) => {

@@ -117,7 +117,7 @@ export const servicos = [
   { nome: "Rios e Trilhas (Kabeção)", prioridade: 3 },
   { nome: "Robertur (Janete)", prioridade: 3 },
   { nome: "Rodrigo Nunes", prioridade: 1 },
-  { nome: "Rodrigues (RT Turismo)", prioridade: 3 },
+  { nome: "Rodrigues", prioridade: 3 },
   { nome: "Romário", prioridade: 1 },
   { nome: "Rota das Dunas (Nael)", prioridade: 1 },
   { nome: "Rota Sol Tour", prioridade: 3 },
