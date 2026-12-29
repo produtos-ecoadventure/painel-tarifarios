@@ -16,6 +16,9 @@ Não há dependências nem etapa de build além de `scripts/gerar.js`. Mantenha 
 ## Onde fica cada coisa
 
 - `lib/calculos.js`: todas as regras, em funções puras. Mudou regra, mude aqui e em `testes/calculos.test.js`
+- `lib/budget.js`: conta da aba "Rota das Emoções" (quantos serviços fecham budget e em que ordem cobrar)
+- `config/trechos.js`: os cinco trechos, como reconhecer cada um no nome do serviço e o mínimo de valores
+- `config/rota.js`: ordem dos destinos no desenho da rota
 - `lib/leitura.js`: o CSV das planilhas vira linhas com nome
 - `scripts/gerar.js`: baixa as abas, calcula e monta `site/` (que não vai para o repositório)
 - `public/`: a página. Só desenha, não calcula
@@ -34,9 +37,16 @@ Não há dependências nem etapa de build além de `scripts/gerar.js`. Mantenha 
 - Com mais de uma linha do mesmo fornecedor no controle, vale a mais avançada.
 - **Nota fiscal** vem da aba Fornecedores. Se ela não informa, vale o "Não emite NF" da coluna I. Se as duas se contradizem, o painel usa a aba Fornecedores e avisa em "A conferir".
 - "Linhas com valor" só conta preço ao lado do nome. `R$ (A DEFINIR)` não é preço.
+- **Budget** de um serviço só fecha com valor de no mínimo 3 fornecedores distintos em cada linha (faixa de pax). Em `A + B`, a cotação vale quando os dois têm valor, e conta como uma, de A.
 - **Principais fornecedores** é uma lista fechada pela equipe. O critério e os valores pagos ficam fora do repositório. "Faltam" é todo mundo que não está como Recebido, inclusive quem não tem linha no controle.
 - Na aba Hospedagens não existe a coluna "Tarifário recebido?": vale a situação (coluna I).
 - **Nunca ligue fornecedores por nome parecido sem a equipe confirmar.** Já houve quatro casos de pessoas diferentes, listados em `config/depara.js`.
+
+## Visual
+
+- Cores só do manual da marca: verde `#53af02` e azul-marinho `#2a3767`, mais tons do marinho. Nada de vermelho, amarelo ou degradê.
+- O estado se lê pela forma: cheio (recebido), vazio (falta), riscado (não emite NF), cinza (sem linha no controle).
+- A rota é o eixo da página. Sem cartões, sombras nem cantos arredondados. Fonte Overpass, guardada em `public/`.
 
 ## O repositório e a página são públicos
 

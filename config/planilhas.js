@@ -2,7 +2,7 @@
 // Colunas: A = 0, B = 1… Se uma coluna mudar de lugar, ajuste aqui.
 // A página é pública. Telefone, e-mail e observações (coluna K) não são lidos: não os acrescente.
 export const abas = {
-  servicos: { planilha: 'PLANILHA_PRIORITARIOS_ID', gid: 2008093680, codigo: 0, cotacoes: [8, 25] },
+  servicos: { planilha: 'PLANILHA_PRIORITARIOS_ID', gid: 2008093680, codigo: 0, nome: 4, cotacoes: [8, 25] },
   notaFiscal: { planilha: 'PLANILHA_PRIORITARIOS_ID', gid: 595745686, fornecedor: 0, status: 2, acrescimo: 3 },
   controle: {
     planilha: 'PLANILHA_CONTROLE_ID', gid: 1732573873,

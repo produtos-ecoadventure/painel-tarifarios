@@ -123,6 +123,44 @@ function desenhar() {
     celula('nome', '', f.fornecedor), celula('', '', f.destino), celula('', '', f.recebido ? 'Recebido' : f.situacao))));
   desenharLista();
   desenharPrincipais();
+  desenharEmocoes();
+}
+
+const repetir = (n, classe) => Array.from({ length: n }, () => el('i', `m ${classe}`));
+let ordemToda = false;
+
+function linhasDeOrdem(lista, inicio) {
+  return lista.map((o, i) => el('tr', '',
+    celula('n ordem-n', '', inicio + i + 1), celula('nome', '', o.fornecedor), celula('conferir', '', o.trechos.join(', ')),
+    // Quem já mandou o tarifário, mas sem preço nestes serviços, também está aqui.
+    celula('', '', situacao({ ...o, situacao: o.grupo === 'Recebido' ? 'Recebido, sem estes valores' : o.situacao })),
+    celula('n', 'Fecha', o.fecha), celula('n', 'Faixas', o.valores), celula('n', 'Total fechado', o.acumulado)));
+}
+
+function desenharEmocoes() {
+  const r = painel.rota;
+  for (const e of document.querySelectorAll('[data-e]')) e.textContent = e.dataset.e.split('.').reduce((o, k) => o?.[k], r) ?? '—';
+  $('e-trechos').replaceChildren(...r.trechos.map((t) => {
+    const pilha = el('div', 'pilha', ...repetir(t.hoje, 'recebido'), ...repetir(t.comPrincipais - t.hoje, 'cheio'),
+      ...repetir(t.comTodos - t.comPrincipais, 'falta'), ...repetir(t.precisamDeNovo, 'fora'));
+    pilha.setAttribute('aria-hidden', 'true');
+    return el('li', '', el('span', 'via'),
+      el('div', 'onde', el('b', '', t.nome), el('small', '', `${t.total} serviços`)),
+      el('div', 'quanto', pilha, el('p', '', `Fecham hoje: ${t.hoje}. Com os principais: ${t.comPrincipais}. Com todos os citados: ${t.comTodos}. Hospedagens principais que já enviaram: ${t.hospedagens.recebidas} de ${t.hospedagens.total}.`)));
+  }));
+  const curta = 12;
+  $('e-ordem').replaceChildren(...linhasDeOrdem(ordemToda ? r.primeiro : r.primeiro.slice(0, curta), 0));
+  $('mais-ordem').hidden = ordemToda || r.primeiro.length <= curta;
+  $('mais-ordem').textContent = `Mostrar os outros ${r.primeiro.length - curta}`;
+  $('e-depois').replaceChildren(...linhasDeOrdem(r.depois.slice(0, curta), 0));
+  $('e-novos').replaceChildren(...r.trechos.map((t) => {
+    const lista = r.semSaida.filter((s) => s.trecho === t.nome);
+    const corpo = el('tbody', '', ...lista.map((s) => el('tr', '',
+      celula('nome', '', s.nome), celula('', 'Código', s.codigo), celula('n', 'Faixas travadas', `${s.faixas} de ${s.deFaixas}`), celula('n', 'Fornecedores a mais', s.faltam))));
+    const cabeca = el('thead', '', el('tr', '', el('th', '', 'Serviço'), el('th', '', 'Código'), el('th', 'n', 'Faixas travadas'), el('th', 'n', 'Fornecedores a mais')));
+    const d = el('details', 'novos', el('summary', '', `${t.nome}: ${lista.length} serviços`), el('table', 'lista simples', cabeca, corpo));
+    return d;
+  }));
 }
 
 function abrirAba(nome) {
@@ -133,7 +171,8 @@ function abrirAba(nome) {
     $(b.getAttribute('aria-controls')).hidden = !ativa;
   }
 }
-const abaDoEndereco = () => abrirAba(location.hash === '#principais' ? 'principais' : 'geral');
+const ABAS = ['geral', 'principais', 'emocoes'];
+const abaDoEndereco = () => abrirAba(ABAS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'geral');
 
 function avisar(texto) {
   $('aviso').textContent = texto;
@@ -172,6 +211,7 @@ async function carregar() {
 $('atualizar').addEventListener('click', carregar);
 for (const id of ['f-situacao', 'f-nf']) $(id).addEventListener('change', () => { tudo = false; if (painel) desenharLista(); });
 $('f-texto').addEventListener('input', () => painel && desenharLista());
+$('mais-ordem').addEventListener('click', () => { ordemToda = true; desenharEmocoes(); });
 $('mais-lista').addEventListener('click', () => { tudo = true; desenharLista(); });
 for (const id of ['p-tipo', 'p-envio']) $(id).addEventListener('change', () => painel && desenharPrincipais());
 $('p-texto').addEventListener('input', () => painel && desenharPrincipais());
@@ -179,7 +219,8 @@ for (const b of document.querySelectorAll('[role="tab"]')) {
   b.addEventListener('click', () => { history.replaceState(null, '', `#${b.getAttribute('aria-controls')}`); abaDoEndereco(); });
   b.addEventListener('keydown', (ev) => {
     if (!['ArrowLeft', 'ArrowRight'].includes(ev.key)) return;
-    const outra = document.querySelector('[role="tab"][aria-selected="false"]');
+    const n = ABAS.indexOf(b.getAttribute('aria-controls')) + (ev.key === 'ArrowRight' ? 1 : -1);
+    const outra = document.querySelector(`[aria-controls="${ABAS.at(n % ABAS.length)}"][role="tab"]`);
     outra.click();
     outra.focus();
   });

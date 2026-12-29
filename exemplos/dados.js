@@ -1,5 +1,9 @@
 // Dados INVENTADOS, para rodar e testar sem acesso às planilhas.
-const linha = (codigo, ...cotacoes) => ({ codigo, cotacoes });
+const NOMES = {
+  'MV-001': 'Transfer São Luís - Barreirinhas', 'MV-002': 'Passeio de lancha (saída e retorno para Parnaíba)', 'OS-001': 'Trilha em Santo Amaro',
+  'OS-002': 'Transfer Fortaleza - Jericoacoara', 'OS-003': 'Passeio em Jericoacoara (saída e retorno para Barra Grande)', 'AV-001': 'City tour em Fortaleza',
+};
+const linha = (codigo, ...cotacoes) => ({ codigo, nome: NOMES[codigo], cotacoes });
 export const servicos = [
   linha('MV-001', 'TÁXI AURORA R$ 100', 'VAN DO CAIS', 'LANCHA MARÉ + TÁXI AURORA R$ 60 (IDA + VOLTA)'),
   linha('MV-001', 'TAXI AURORA R$ 180 (CARRO ATÉ 6)', 'VAN DO CAIS'),

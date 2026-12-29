@@ -53,7 +53,7 @@ test('lê CSV com aspas, vírgulas e quebras de linha dentro da célula', () => 
   assert.deepEqual(lerCsv('a,"b, ""c""\nd",\r\n,,x'), [['a', 'b, "c"\nd', ''], ['', '', 'x']]);
 });
 test('lê as abas pelas colunas configuradas e descarta telefone e observações', () => {
-  assert.deepEqual(lerServicos([['TÍTULO'], ['MV-001', 'x', ' A ', '', 'B']], { codigo: 0, cotacoes: [2, 5] }), [{ codigo: 'MV-001', cotacoes: ['A', 'B'] }]);
+  assert.deepEqual(lerServicos([['TÍTULO'], ['MV-001', 'x', ' A ', '', 'B']], { codigo: 0, nome: 1, cotacoes: [2, 5] }), [{ codigo: 'MV-001', nome: 'x', cotacoes: ['A', 'B'] }]);
   const linha = ['1', 'Cidade', 'Fulano', '', '', '00 0000-0000', 'Solicitado', 'Recebido', 'Recebido', '', 'quer reunião'];
   const lido = lerControle([['Título'], ['Rota', 'Destino', 'Fornecedor'], linha], abas.controle);
   assert.equal(lido[0].fornecedor, 'Fulano');

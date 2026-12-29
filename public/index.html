@@ -25,8 +25,9 @@
         <button id="atualizar" type="button">Atualizar</button>
       </div>
       <nav class="abas" role="tablist" aria-label="Partes do painel">
-        <button type="button" role="tab" id="aba-geral" aria-controls="geral" aria-selected="true">Todos os fornecedores</button>
-        <button type="button" role="tab" id="aba-principais" aria-controls="principais" aria-selected="false" tabindex="-1">Principais de 2026</button>
+        <button type="button" role="tab" id="aba-geral" aria-controls="geral" aria-selected="true">Todos</button>
+        <button type="button" role="tab" id="aba-principais" aria-controls="principais" aria-selected="false" tabindex="-1">Principais</button>
+        <button type="button" role="tab" id="aba-emocoes" aria-controls="emocoes" aria-selected="false" tabindex="-1">Rota das Emoções</button>
       </nav>
     </div>
   </header>
@@ -98,6 +99,44 @@
           <tbody id="p-lista"></tbody>
         </table>
       </section>
+    </div>
+
+    <div id="emocoes" role="tabpanel" aria-labelledby="aba-emocoes" hidden>
+      <p class="manchete">Hoje, <span data-e="hoje">—</span> dos <span data-e="total">—</span> serviços da Rota das Emoções já podem fechar o budget. Se os principais fornecedores mandarem o que falta, serão <span data-e="comPrincipais">—</span>.</p>
+      <p class="apoio">Um serviço fecha quando todas as faixas de pax têm valor de pelo menos <span data-e="minimo">—</span> fornecedores diferentes. Contando faixa por faixa, <span data-e="faixas.hoje">—</span> das <span data-e="faixas.total">—</span> já têm, e seriam <span data-e="faixas.comPrincipais">—</span> com os principais.</p>
+
+      <section class="bloco">
+        <h2>De São Luís a Fortaleza</h2>
+        <p class="apoio">Cada serviço entra no trecho de onde ele sai.</p>
+        <div class="legenda"><span><i class="m recebido"></i>Já fecha</span><span><i class="m cheio"></i>Fecha se os principais mandarem</span><span><i class="m falta"></i>Fecha se todos os citados mandarem</span><span><i class="m fora"></i>Precisa de fornecedor novo</span></div>
+        <ol class="trechos" id="e-trechos"></ol>
+      </section>
+
+      <section class="bloco">
+        <h2>Em que ordem cobrar</h2>
+        <p class="apoio">Estimativa: a cada passo, o principal fornecedor que mais fecha serviços se mandar os valores. No empate, quem preenche mais faixas.</p>
+        <table class="lista ordem">
+          <thead><tr><th class="n">Ordem</th><th>Fornecedor</th><th>Trechos</th><th>Situação do tarifário</th><th class="n">Serviços que fecha</th><th class="n">Faixas que preenche</th><th class="n">Total fechado</th></tr></thead>
+          <tbody id="e-ordem"></tbody>
+        </table>
+        <button type="button" class="mais" id="mais-ordem" hidden></button>
+      </section>
+
+      <section class="bloco">
+        <h2>Depois dos principais</h2>
+        <p class="apoio">Quem não está entre os principais, mas também destrava budget.</p>
+        <table class="lista ordem">
+          <thead><tr><th class="n">Ordem</th><th>Fornecedor</th><th>Trechos</th><th>Situação do tarifário</th><th class="n">Serviços que fecha</th><th class="n">Faixas que preenche</th><th class="n">Total fechado</th></tr></thead>
+          <tbody id="e-depois"></tbody>
+        </table>
+      </section>
+
+      <section class="bloco">
+        <h2>Onde falta fornecedor</h2>
+        <p class="apoio">Nestes <span data-e="precisamDeNovo">—</span> serviços, nem todos os fornecedores citados na tabela somam <span data-e="minimo">—</span> valores em cada faixa. É preciso cotar com gente nova.</p>
+        <div id="e-novos"></div>
+      </section>
+      <p class="apoio nota-final">Ficaram de fora <span data-e="foraDaRota">—</span> serviços que saem de outros lugares, como Barra Grande, Litoral Leste, Camocim e Teresina.</p>
     </div>
   </main>
 </body>
