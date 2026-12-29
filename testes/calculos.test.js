@@ -53,7 +53,11 @@ test('lê CSV com aspas, vírgulas e quebras de linha dentro da célula', () => 
   assert.deepEqual(lerCsv('a,"b, ""c""\nd",\r\n,,x'), [['a', 'b, "c"\nd', ''], ['', '', 'x']]);
 });
 test('lê as abas pelas colunas configuradas e descarta telefone e observações', () => {
-  assert.deepEqual(lerServicos([['TÍTULO'], ['MV-001', 'x', ' A ', '', 'B']], { codigo: 0, nome: 1, cotacoes: [2, 5] }), [{ codigo: 'MV-001', nome: 'x', cotacoes: ['A', 'B'] }]);
+  const col = { codigo: 0, tipo: 1, carater: 2, nome: 3, faixa: [4, 5], cotacoes: [5, 8] };
+  const lidos = lerServicos([['TÍTULO'], ['MV-001', 'PASSE', 'COMP', 'x', '', ' A ', '', 'B'], ['MV-001', '', 'PVT', '', 'Até 3 pax', 'C'], ['MV-001', '', '', '', 'Até 5 pax'], ['MV-001'],
+    ['MV-002', 'PASSE', 'COMP/PVT', 'y', 'Compartilhado'], ['MV-002', '', '', '', 'Mínimo de 65 pessoas']], col);
+  assert.deepEqual(lidos[0], { codigo: 'MV-001', nome: 'x', tipo: 'PASSE', carater: 'COMP', cotacoes: ['A', 'B'] });
+  assert.deepEqual(lidos.map((s) => [s.nome, s.carater]), [['x', 'COMP'], ['x', 'PVT'], ['x', 'PVT'], ['y', 'COMP'], ['y', 'PVT']]);
   const linha = ['1', 'Cidade', 'Fulano', '', '', '00 0000-0000', 'Solicitado', 'Recebido', 'Recebido', '', 'quer reunião'];
   const lido = lerControle([['Título'], ['Rota', 'Destino', 'Fornecedor'], linha], abas.controle);
   assert.equal(lido[0].fornecedor, 'Fulano');

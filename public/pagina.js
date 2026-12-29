@@ -67,8 +67,8 @@ function desenharRota(id, paradas) {
     percurso, ...(nomes ? [nomes] : []));
 }
 
-function vazio(corpo, colunas) {
-  const td = el('td', '', 'Nenhum fornecedor com esse filtro.');
+function vazio(corpo, colunas, oque = 'fornecedor') {
+  const td = el('td', '', `Nenhum ${oque} com esse filtro.`);
   td.colSpan = colunas;
   corpo.replaceChildren(el('tr', '', td));
 }
@@ -181,36 +181,62 @@ let ordemToda = false;
 
 function linhasDeOrdem(lista, inicio) {
   return lista.map((o, i) => el('tr', '',
-    celula('n ordem-n', '', inicio + i + 1), celula('nome', '', o.fornecedor), celula('conferir', '', o.trechos.join(', ')),
+    celula('n ordem-n', '', inicio + i + 1), celula('nome', '', o.fornecedor), celula('conferir', '', o.cidades.join(', ')),
     // Quem já mandou o tarifário, mas sem preço nestes serviços, também está aqui.
     celula('', '', situacao({ ...o, situacao: o.grupo === 'Recebido' ? 'Recebido, sem estes valores' : o.situacao })),
     celula('n', 'Fecha', o.fecha), celula('n', 'Faixas', o.valores), celula('n', 'Total fechado', o.acumulado)));
 }
 
+// Um quadrado por serviço, do que já fecha ao que precisa de fornecedor novo.
+function pilhaDeBudget(t) {
+  const pilha = el('div', 'pilha', ...repetir(t.hoje, 'recebido'), ...repetir(t.comPrincipais - t.hoje, 'cheio'),
+    ...repetir(t.comTodos - t.comPrincipais, 'falta'), ...repetir(t.precisamDeNovo, 'fora'));
+  pilha.setAttribute('aria-hidden', 'true');
+  return pilha;
+}
+
+const BUDGET = {
+  fecha: ['recebido', () => 'Já fecha'],
+  principais: ['cheio', () => 'Fecha se os mais pagos mandarem'],
+  citados: ['falta', () => 'Fecha se todos os citados mandarem'],
+  novo: ['fora', (s) => `Precisa de ${s.novos} ${s.novos === 1 ? 'fornecedor novo' : 'fornecedores novos'}`],
+};
+function desenharServicosDaRota() {
+  const estado = $('e-estado').value;
+  const grupo = $('e-grupo').value;
+  const cidade = $('e-cidade').value;
+  const busca = semAcento($('e-texto').value.trim());
+  const testes = { '': () => true, aberto: (s) => s.estado !== 'fecha', cobrar: (s) => ['principais', 'citados'].includes(s.estado) };
+  const lista = painel.rota.servicos.filter((s) => (testes[estado] ?? ((x) => x.estado === estado))(s)
+    && (!grupo || s.grupo === grupo) && (!cidade || s.cidades.includes(cidade)) && (!busca || semAcento(`${s.codigo} ${s.nome}`).includes(busca)));
+  $('e-quantos').textContent = lista.length;
+  const limite = abertasListas.e ? Infinity : PRIMEIROS;
+  $('e-mais').hidden = lista.length <= limite;
+  $('e-mais').textContent = `Mostrar os outros ${lista.length - limite}`;
+  if (!lista.length) return vazio($('e-lista'), 6, 'serviço');
+  $('e-lista').replaceChildren(...lista.slice(0, limite).map((s) => {
+    const [classe, texto] = BUDGET[s.estado];
+    return el('tr', '', celula('nome', '', s.nome, el('small', '', s.codigo)), celula('', '', s.grupo.replace(/^(\S+)s (\S+)s$/, '$1 $2')),
+      celula('', '', s.cidades.join(' – ')), celula('n', 'Valores', `${s.valores} de ${painel.rota.minimo}`), celula('n', 'Faixas prontas', `${s.prontas} de ${s.faixas}`),
+      celula('', '', el('span', 'sit', el('i', `m ${classe}`), texto(s))));
+  }));
+}
+
 function desenharEmocoes() {
   const r = painel.rota;
   for (const e of document.querySelectorAll('[data-e]')) e.textContent = e.dataset.e.split('.').reduce((o, k) => o?.[k], r) ?? '—';
-  $('e-trechos').replaceChildren(...r.trechos.map((t) => {
-    const pilha = el('div', 'pilha', ...repetir(t.hoje, 'recebido'), ...repetir(t.comPrincipais - t.hoje, 'cheio'),
-      ...repetir(t.comTodos - t.comPrincipais, 'falta'), ...repetir(t.precisamDeNovo, 'fora'));
-    pilha.setAttribute('aria-hidden', 'true');
-    return el('li', '', el('span', 'via'),
-      el('div', 'onde', el('b', '', t.nome), el('small', '', `${t.total} serviços`)),
-      el('div', 'quanto', pilha, el('p', '', `Fecham hoje: ${t.hoje}. Com os mais pagos: ${t.comPrincipais}. Com todos os citados: ${t.comTodos}. Hospedagens mais pagas que já enviaram: ${t.hospedagens.recebidas} de ${t.hospedagens.total}.`)));
-  }));
+  $('e-grupos').replaceChildren(...r.grupos.map((g) => el('li', '',
+    el('div', 'onde', el('b', '', g.nome), el('small', '', `fecham ${g.hoje} de ${g.total}`)), el('div', 'quanto', pilhaDeBudget(g)))));
+  $('e-cidades').replaceChildren(...r.cidades.map((c) => el('li', '', el('span', 'via'), el('div', 'onde', el('b', '', c.nome)),
+    el('div', 'quanto', ...[['Compartilhados', c.compartilhados], ['Privativos', c.privativos]].map(([nome, t]) =>
+      el('div', 'par', el('span', '', nome, el('small', '', t.total ? `fecham ${t.hoje} de ${t.total}` : 'nenhum na tabela')), pilhaDeBudget(t)))))));
+  if ($('e-cidade').options.length === 1) $('e-cidade').append(...r.cidades.map((c) => new Option(c.nome)));
+  desenharServicosDaRota();
   const curta = 12;
   $('e-ordem').replaceChildren(...linhasDeOrdem(ordemToda ? r.primeiro : r.primeiro.slice(0, curta), 0));
   $('mais-ordem').hidden = ordemToda || r.primeiro.length <= curta;
   $('mais-ordem').textContent = `Mostrar os outros ${r.primeiro.length - curta}`;
   $('e-depois').replaceChildren(...linhasDeOrdem(r.depois.slice(0, curta), 0));
-  $('e-novos').replaceChildren(...r.trechos.map((t) => {
-    const lista = r.semSaida.filter((s) => s.trecho === t.nome);
-    const corpo = el('tbody', '', ...lista.map((s) => el('tr', '',
-      celula('nome', '', s.nome), celula('', 'Código', s.codigo), celula('n', 'Faixas travadas', `${s.faixas} de ${s.deFaixas}`), celula('n', 'Fornecedores a mais', s.faltam))));
-    const cabeca = el('thead', '', el('tr', '', el('th', '', 'Serviço'), el('th', '', 'Código'), el('th', 'n', 'Faixas travadas'), el('th', 'n', 'Fornecedores a mais')));
-    const d = el('details', 'novos', el('summary', '', `${t.nome}: ${lista.length} serviços`), el('table', 'lista simples', cabeca, corpo));
-    return d;
-  }));
 }
 
 function abrirAba(nome) {
@@ -267,6 +293,9 @@ $('atualizar').addEventListener('click', carregar);
 for (const id of ['f-situacao', 'f-nf']) $(id).addEventListener('change', () => { tudo = false; if (painel) desenharLista(); });
 $('f-texto').addEventListener('input', () => painel && desenharLista());
 $('mais-ordem').addEventListener('click', () => { ordemToda = true; desenharEmocoes(); });
+for (const id of ['e-estado', 'e-grupo', 'e-cidade']) $(id).addEventListener('change', () => { abertasListas.e = false; if (painel) desenharServicosDaRota(); });
+$('e-texto').addEventListener('input', () => painel && desenharServicosDaRota());
+$('e-mais').addEventListener('click', () => { abertasListas.e = true; desenharServicosDaRota(); });
 $('mais-lista').addEventListener('click', () => { tudo = true; desenharLista(); });
 for (const p of Object.keys(LISTAS)) {
   for (const c of ['envio', 'destino']) $(`${p}-${c}`).addEventListener('change', () => { abertasListas[p] = false; if (painel) desenharPorPrioridade(p); });

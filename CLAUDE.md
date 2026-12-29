@@ -17,7 +17,7 @@ Não há dependências nem etapa de build além de `scripts/gerar.js`. Mantenha 
 
 - `lib/calculos.js`: todas as regras, em funções puras. Mudou regra, mude aqui e em `testes/calculos.test.js`
 - `lib/budget.js`: conta da aba "Rota das Emoções" (quantos serviços fecham budget e em que ordem cobrar)
-- `config/trechos.js`: os cinco trechos, como reconhecer cada um no nome do serviço e o mínimo de valores
+- `config/cidades.js`: as oito cidades da aba "Rota das Emoções", como reconhecer cada uma no nome do serviço e o mínimo de valores
 - `config/rota.js`: ordem dos destinos no desenho da rota
 - `lib/leitura.js`: o CSV das planilhas vira linhas com nome
 - `scripts/gerar.js`: baixa as abas, calcula e monta `site/` (que não vai para o repositório)
@@ -40,6 +40,7 @@ Não há dependências nem etapa de build além de `scripts/gerar.js`. Mantenha 
 - **Nota fiscal** vem da aba Fornecedores. Se ela não informa, vale o "Não emite NF" da coluna I. Se as duas se contradizem, o painel usa a aba Fornecedores e avisa em "A conferir".
 - "Linhas com valor" só conta preço ao lado do nome. `R$ (A DEFINIR)` não é preço.
 - **Budget** de um serviço só fecha com valor de no mínimo 3 fornecedores distintos em cada linha (faixa de pax). Em `A + B`, a cotação vale quando os dois têm valor, e conta como uma, de A.
+- A aba **Rota das Emoções** só tem transfers privativos entre as oito cidades (São Luís, Santo Amaro, Barreirinhas, Atins, Parnaíba, Barra Grande, Jericoacoara, Fortaleza) e passeios compartilhados e privativos que saem delas. O caráter vem da coluna D da Serviços 2027. Compartilhado e privativo do mesmo código são dois budgets.
 - As abas são cinco: Serviços, Hospedagens, Serviços mais pagos, Hospedagens mais pagas e Rota das Emoções.
 - **Mais pagos** é a lista da planilha de valores pagos em 2026. Os valores ficam fora do repositório; o que aparece é a prioridade: 1 para quem soma a primeira metade do total pago, 2 até 80%, 3 para o resto. "Faltam" é todo mundo que não está como Recebido, inclusive quem não tem linha no controle.
 - Na aba Hospedagens não existe a coluna "Tarifário recebido?": vale a situação (coluna I).

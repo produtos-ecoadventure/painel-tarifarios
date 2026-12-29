@@ -175,21 +175,44 @@
     </div>
 
     <div id="emocoes" role="tabpanel" aria-labelledby="aba-emocoes" hidden>
-      <p class="manchete">Hoje, <span data-e="hoje">—</span> dos <span data-e="total">—</span> serviços da Rota das Emoções já podem fechar o budget. Se os mais pagos mandarem o que falta, serão <span data-e="comPrincipais">—</span>.</p>
-      <p class="apoio">Um serviço fecha quando todas as faixas de pax têm valor de pelo menos <span data-e="minimo">—</span> fornecedores diferentes. Contando faixa por faixa, <span data-e="faixas.hoje">—</span> das <span data-e="faixas.total">—</span> já têm, e seriam <span data-e="faixas.comPrincipais">—</span> com os mais pagos.</p>
+      <p class="manchete">Hoje, <span data-e="hoje">—</span> dos <span data-e="total">—</span> serviços da Rota das Emoções já podem fechar o budget. Outros <span data-e="precisamDeNovo">—</span> só fecham com fornecedor novo.</p>
+      <p class="apoio">Um serviço fecha quando todas as faixas de pax têm valor de pelo menos <span data-e="minimo">—</span> fornecedores diferentes. O compartilhado e o privativo do mesmo serviço contam separados.</p>
+      <div class="legenda"><span><i class="m recebido"></i>Já fecha</span><span><i class="m cheio"></i>Fecha se os mais pagos mandarem</span><span><i class="m falta"></i>Fecha se todos os citados mandarem</span><span><i class="m fora"></i>Precisa de fornecedor novo</span></div>
 
       <section class="bloco">
-        <h2>De São Luís a Fortaleza</h2>
-        <p class="apoio">Cada serviço entra no trecho de onde ele sai.</p>
-        <div class="legenda"><span><i class="m recebido"></i>Já fecha</span><span><i class="m cheio"></i>Fecha se os mais pagos mandarem</span><span><i class="m falta"></i>Fecha se todos os citados mandarem</span><span><i class="m fora"></i>Precisa de fornecedor novo</span></div>
-        <ol class="trechos" id="e-trechos"></ol>
+        <h2>Transfers privativos e passeios</h2>
+        <p class="apoio">Cada quadrado é um serviço. Os transfers são só os que ligam duas das oito cidades.</p>
+        <ol class="trechos prioridades" id="e-grupos"></ol>
+      </section>
+
+      <section class="bloco">
+        <h2>Passeios, cidade por cidade</h2>
+        <p class="apoio">Cada passeio entra na cidade de onde ele sai.</p>
+        <ol class="trechos" id="e-cidades"></ol>
+      </section>
+
+      <section class="bloco">
+        <h2>Serviço por serviço</h2>
+        <p class="apoio">Primeiro os que estão mais perto de fechar. “Valores” mostra a faixa de pax mais atrasada.</p>
+        <div class="filtros">
+          <label>Budget <select id="e-estado"><option value="">Todos</option><option value="aberto">Ainda não fecha</option><option value="fecha">Já fecha</option><option value="cobrar">Fecha se cobrar os citados</option><option value="novo">Precisa de fornecedor novo</option></select></label>
+          <label>Tipo <select id="e-grupo"><option value="">Todos</option><option>Transfers privativos</option><option>Passeios compartilhados</option><option>Passeios privativos</option></select></label>
+          <label>Cidade <select id="e-cidade"><option value="">Todas</option></select></label>
+          <label class="busca">Serviço <input id="e-texto" type="search"></label>
+          <output class="total"><span id="e-quantos">—</span> serviços</output>
+        </div>
+        <table class="lista por-servico">
+          <thead><tr><th>Serviço</th><th>Tipo</th><th>Cidade</th><th class="n">Valores</th><th class="n">Faixas prontas</th><th>Budget</th></tr></thead>
+          <tbody id="e-lista"></tbody>
+        </table>
+        <button type="button" class="mais" id="e-mais" hidden></button>
       </section>
 
       <section class="bloco">
         <h2>Em que ordem cobrar</h2>
         <p class="apoio">Estimativa só com os mais pagos de 2026: a cada passo, quem mais fecha serviços se mandar os valores. No empate, quem preenche mais faixas.</p>
         <table class="lista ordem">
-          <thead><tr><th class="n">Ordem</th><th>Fornecedor</th><th>Trechos</th><th>Situação do tarifário</th><th class="n">Serviços que fecha</th><th class="n">Faixas que preenche</th><th class="n">Total fechado</th></tr></thead>
+          <thead><tr><th class="n">Ordem</th><th>Fornecedor</th><th>Cidades</th><th>Situação do tarifário</th><th class="n">Serviços que fecha</th><th class="n">Faixas que preenche</th><th class="n">Total fechado</th></tr></thead>
           <tbody id="e-ordem"></tbody>
         </table>
         <button type="button" class="mais" id="mais-ordem" hidden></button>
@@ -199,17 +222,11 @@
         <h2>Depois dos mais pagos</h2>
         <p class="apoio">Quem não está entre os mais pagos, mas também destrava budget.</p>
         <table class="lista ordem">
-          <thead><tr><th class="n">Ordem</th><th>Fornecedor</th><th>Trechos</th><th>Situação do tarifário</th><th class="n">Serviços que fecha</th><th class="n">Faixas que preenche</th><th class="n">Total fechado</th></tr></thead>
+          <thead><tr><th class="n">Ordem</th><th>Fornecedor</th><th>Cidades</th><th>Situação do tarifário</th><th class="n">Serviços que fecha</th><th class="n">Faixas que preenche</th><th class="n">Total fechado</th></tr></thead>
           <tbody id="e-depois"></tbody>
         </table>
       </section>
-
-      <section class="bloco">
-        <h2>Onde falta fornecedor</h2>
-        <p class="apoio">Nestes <span data-e="precisamDeNovo">—</span> serviços, nem todos os fornecedores citados na tabela somam <span data-e="minimo">—</span> valores em cada faixa. É preciso cotar com gente nova.</p>
-        <div id="e-novos"></div>
-      </section>
-      <p class="apoio nota-final">Ficaram de fora <span data-e="foraDaRota">—</span> serviços que saem de outros lugares, como Barra Grande, Litoral Leste, Camocim e Teresina.</p>
+      <p class="apoio nota-final">Ficam de fora os transfers compartilhados, os de chegada e saída, os que vão a outros lugares (como Jijoca, Preá, Camocim, Caburé e Litoral Leste), os passeios que saem de outras cidades, os mistos e os adicionais.</p>
     </div>
   </main>
 </body>

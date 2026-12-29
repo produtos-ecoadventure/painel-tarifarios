@@ -45,7 +45,7 @@ const demo = process.argv.includes('--demo');
 try {
   const dados = demo ? await import('../exemplos/dados.js') : await dadosReais();
   const painel = montarPainel(dados);
-  painel.rota = budgetDaRota({ ...dados, fornecedores: painel.fornecedores, hospedagens: painel.principais.hospedagens });
+  painel.rota = budgetDaRota({ ...dados, fornecedores: painel.fornecedores });
   await rm('site', { recursive: true, force: true });
   await mkdir('site');
   await cp('public', 'site', { recursive: true });
@@ -57,7 +57,7 @@ try {
   const { maiorPendente, ...totais } = painel.resumo;
   console.log('Site montado em site/.', totais);
   for (const [nome, { itens, paradas, prioridades, ...n }] of Object.entries(painel.principais)) console.log(`Principais, ${nome}:`, n);
-  const { trechos, primeiro, depois, semSaida, ...rota } = painel.rota;
+  const { cidades, servicos, primeiro, depois, grupos, ...rota } = painel.rota;
   console.log('Rota das Emoções:', rota);
   if (!demo) {
     // Nome trocado na planilha faria o fornecedor sumir do controle sem ninguém notar.
