@@ -103,6 +103,12 @@ test('quem está sem situação no controle conta como aguardando', () => {
   assert.equal(f.situacao, 'Aguardando');
   assert.doesNotMatch(JSON.stringify(p), /Sem situação|a confirmar/i);
 });
+test('a conta entre a planilha e a tabela fecha nas duas colunas', () => {
+  const { tabela, ...parcelas } = p.conciliacao;
+  for (const campo of ['total', 'recebidos'])
+    assert.equal(Object.values(parcelas).reduce((n, x) => n + x[campo], 0), tabela[campo]);
+  assert.equal(tabela.total, p.resumo.fornecedoresTotal);
+});
 test('de-para sem ligação repetida', () => {
   const vistos = depara.map((d) => d.controle);
   assert.equal(new Set(vistos).size, vistos.length);

@@ -38,8 +38,22 @@
     <p id="aviso" class="aviso" role="alert" hidden></p>
 
     <div id="servicos" role="tabpanel" aria-labelledby="aba-servicos">
-      <p class="manchete"><span data-r="fornecedoresRecebidos">—</span> dos <span data-r="fornecedoresTotal">—</span> fornecedores de serviço já mandaram o tarifário. Entre os 10 que atendem mais serviços, <span data-r="top10Faltam">—</span> ainda não mandaram.</p>
-      <p class="apoio">Dos <span data-r="servicosTotal">—</span> serviços da Tabela de Prioritários, <span data-r="servicosCobertos">—</span> têm pelo menos um fornecedor com tarifário recebido. <span data-r="foraDoControle">—</span> fornecedores da tabela ainda não têm linha na planilha de solicitação.</p>
+      <p class="manchete"><span data-c="planilha.recebidos">—</span> dos <span data-c="planilha.total">—</span> fornecedores da planilha de solicitação já mandaram o tarifário. Entre os 10 que atendem mais serviços, <span data-r="top10Faltam">—</span> ainda não mandaram.</p>
+      <p class="apoio">Na Tabela de Prioritários são <span data-r="fornecedoresTotal">—</span> fornecedores, e <span data-r="fornecedoresRecebidos">—</span> já mandaram. Com eles, <span data-r="servicosCobertos">—</span> dos <span data-r="servicosTotal">—</span> serviços têm pelo menos um tarifário.</p>
+      <details class="conta">
+        <summary>Por que a planilha e a tabela têm totais diferentes</summary>
+        <table class="lista simples">
+          <thead><tr><th>De onde vem a diferença</th><th class="n">Recebidos</th><th class="n">Total</th></tr></thead>
+          <tbody>
+            <tr class="soma"><td>Planilha de solicitação, aba Receptivos</td><td class="n" data-c="planilha.recebidos">—</td><td class="n" data-c="planilha.total">—</td></tr>
+            <tr><td>“Recebido” na coluna H, mas não na coluna I</td><td class="n" data-c="colunasDiferentes.recebidos">—</td><td class="n" data-c="colunasDiferentes.total">—</td></tr>
+            <tr><td>Linhas de quem não atende nenhum serviço da tabela</td><td class="n" data-c="semServico.recebidos">—</td><td class="n" data-c="semServico.total">—</td></tr>
+            <tr><td>Linhas repetidas do mesmo fornecedor</td><td class="n" data-c="repetidas.recebidos">—</td><td class="n" data-c="repetidas.total">—</td></tr>
+            <tr><td>Fornecedores da tabela sem linha na planilha</td><td class="n" data-c="semLinha.recebidos">—</td><td class="n" data-c="semLinha.total">—</td></tr>
+            <tr class="soma"><td>Fornecedores da Tabela de Prioritários</td><td class="n" data-c="tabela.recebidos">—</td><td class="n" data-c="tabela.total">—</td></tr>
+          </tbody>
+        </table>
+      </details>
 
       <section class="bloco">
         <h2>Onde falta, pela rota</h2>

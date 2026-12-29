@@ -36,6 +36,7 @@ Não há dependências nem etapa de build além de `scripts/gerar.js`. Mantenha 
 - Em serviço composto (`A + B`) e em cotações excedentes (`A | B`), todos os fornecedores contam.
 - **Recebido** vem da coluna H da aba Receptivos. A coluna I dá a situação.
 - Com mais de uma linha do mesmo fornecedor no controle, vale a mais avançada.
+- A aba Serviços abre com o total da planilha (linhas, e "Recebido" na coluna I, como a fórmula do topo dela). `conciliar` mostra a conta até o total de fornecedores da tabela.
 - **Nota fiscal** vem da aba Fornecedores. Se ela não informa, vale o "Não emite NF" da coluna I. Se as duas se contradizem, o painel usa a aba Fornecedores e avisa em "A conferir".
 - "Linhas com valor" só conta preço ao lado do nome. `R$ (A DEFINIR)` não é preço.
 - **Budget** de um serviço só fecha com valor de no mínimo 3 fornecedores distintos em cada linha (faixa de pax). Em `A + B`, a cotação vale quando os dois têm valor, e conta como uma, de A.

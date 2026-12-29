@@ -154,6 +154,12 @@ function desenharRotas() {
 
 function desenhar() {
   for (const e of document.querySelectorAll('[data-r]')) e.textContent = painel.resumo[e.dataset.r] ?? '—';
+  for (const e of document.querySelectorAll('[data-c]')) {
+    const [linha, campo] = e.dataset.c.split('.');
+    const n = painel.conciliacao[linha][campo];
+    const ajuste = linha !== 'planilha' && linha !== 'tabela';
+    e.textContent = !ajuste ? n : n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0';
+  }
   const dentro = (objeto, caminho) => caminho.split('.').reduce((o, k) => o?.[k], objeto) ?? '—';
   for (const e of document.querySelectorAll('[data-p]')) e.textContent = dentro(painel.principais, e.dataset.p);
   for (const e of document.querySelectorAll('[data-h]')) e.textContent = dentro(painel.hospedagens, e.dataset.h);

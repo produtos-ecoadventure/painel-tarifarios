@@ -146,3 +146,17 @@ summary { cursor: pointer; font-weight: 700; }
   .abas button { white-space: nowrap; flex: none; }
 }
 @media print { .filtros, .leitura button, .abas, .mais { display: none; } .topo { background: none; color: inherit; } }
+
+/* Conta entre o total da planilha e o da tabela */
+.conta { margin-top: 16px; max-width: 68ch; }
+.conta .soma td { font-weight: 700; }
+@media (max-width: 1080px) {
+  /* Aqui a tabela continua tabela no celular: são só três colunas curtas. */
+  .conta .lista { display: table; }
+  .conta .lista thead { display: table-header-group; }
+  .conta .lista tbody { display: table-row-group; }
+  .conta .lista tr { display: table-row; }
+  .conta .lista :is(th, td) { display: table-cell; padding: 9px 0 9px 12px; }
+  .conta .lista :is(th, td):first-child { padding-left: 0; }
+  .conta .lista .n { text-align: right !important; }
+}
