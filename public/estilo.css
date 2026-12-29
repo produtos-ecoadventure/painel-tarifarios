@@ -46,7 +46,7 @@ button:disabled { opacity: .6; cursor: progress; }
 .filtros { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 14px 0; }
 .filtros input { flex: 1 1 180px; max-width: 280px; }
 .rolagem { overflow: auto; max-height: 660px; }
-table { border-collapse: collapse; width: 100%; min-width: 1180px; font-size: 13px; font-variant-numeric: tabular-nums; }
+table { border-collapse: collapse; width: 100%; min-width: 1000px; font-size: 13px; font-variant-numeric: tabular-nums; }
 table.estreita { min-width: 640px; }
 th { position: sticky; top: 0; background: var(--papel); text-align: left; color: var(--suave); font-weight: 550; box-shadow: 0 1px 0 var(--linha); }
 th, td { padding: 8px 10px; vertical-align: top; }

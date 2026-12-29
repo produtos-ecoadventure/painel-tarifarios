@@ -37,8 +37,8 @@ Não há dependências nem etapa de build além de `scripts/gerar.js`. Mantenha 
 
 ## O repositório e a página são públicos
 
-- A equipe decidiu mostrar tudo o que o painel tem hoje: nomes, contagens, situação, nota fiscal e observações. Antes de publicar qualquer dado **novo** das planilhas, pergunte.
-- Nunca publique telefone, e-mail nem os preços das cotações.
+- A equipe decidiu mostrar tudo o que o painel tem hoje: nomes, contagens, situação e nota fiscal. Antes de publicar qualquer dado **novo** das planilhas, pergunte.
+- Nunca publique telefone, e-mail, preços das cotações, valores pagos nem as observações do controle (comentários como "quer reunião"). A equipe pediu para omitir.
 - Os IDs das planilhas ficam nos segredos do GitHub e no `.env`. Nunca no código, na página, nos commits nem no registro das execuções: quem tem o link vê a planilha inteira.
 - `scripts/gerar.js` só escreve totais no terminal, porque o registro é público.
 - Texto vindo das planilhas entra na página com `textContent`, nunca com `innerHTML`.

@@ -66,11 +66,11 @@ function desenharLista() {
   $('quantos').textContent = lista.length;
   $('t-lista').replaceChildren(...lista.map((f) => linhaDeTabela([
     [f.posicao, 'n'], [f.fornecedor], [f.servicos, 'n'], [f.maisVendidos, 'n'], [f.recebido ? 'Sim' : 'Não'],
-    [f.situacao, CLASSE[f.grupo]], [f.notaFiscal], [f.previsao], [`${f.linhasComValor} de ${f.linhas}`, 'junto'], [f.observacoes], [f.conferir.join('; ')],
+    [f.situacao, CLASSE[f.grupo]], [f.notaFiscal], [f.previsao], [`${f.linhasComValor} de ${f.linhas}`, 'junto'], [f.conferir.join('; ')],
   ])));
   if (!lista.length) {
     const td = el('td', '', 'Nenhum fornecedor com esse filtro.');
-    td.colSpan = 11;
+    td.colSpan = 10;
     $('t-lista').append(el('tr'));
     $('t-lista').lastChild.append(td);
   }
@@ -93,7 +93,7 @@ function desenhar() {
     partes: [{ n: d.recebidos, classe: 'recebido' }, { n: d.total - d.recebidos, classe: 'fora' }],
     dica: `${d.nome}\nRecebidos: ${d.recebidos}\nFaltam: ${d.total - d.recebidos}`,
   })));
-  $('t-sem').replaceChildren(...painel.semServico.map((f) => linhaDeTabela([[f.fornecedor], [f.destino], [f.recebido ? 'Sim' : 'Não'], [f.situacao], [f.observacoes]])));
+  $('t-sem').replaceChildren(...painel.semServico.map((f) => linhaDeTabela([[f.fornecedor], [f.destino], [f.recebido ? 'Sim' : 'Não'], [f.situacao]])));
   desenharLista();
 }
 

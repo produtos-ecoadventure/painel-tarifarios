@@ -9,12 +9,12 @@ export const servicos = [
   linha('OS-003', 'TÁXI AURORA', 'BUGGY SOL R$ 420'),
   linha('AV-001'),
 ];
-const c = (destino, fornecedor, recebido, situacao, previsao = '', observacoes = '') =>
-  ({ destino, fornecedor, solicitacao: 'Solicitado', recebido, situacao, previsao, observacoes });
+const c = (destino, fornecedor, recebido, situacao, previsao = '') =>
+  ({ destino, fornecedor, solicitacao: 'Solicitado', recebido, situacao, previsao });
 export const controle = [
   c('Cidade A', 'Aurora Táxi', 'Recebido', 'Recebido'),
   c('Cidade A', 'Aurora (repetido)', 'Aguardando', 'Previsto', 'jan./2027'),
-  c('Cidade A', 'Van do Cais', 'Aguardando', 'Pendente (nossa ação)', '', 'Enviar a lista de serviços'),
+  c('Cidade A', 'Van do Cais', 'Aguardando', 'Pendente (nossa ação)'),
   c('Cidade B', 'Buggy Sol', 'Aguardando', 'Não emite NF'),
   c('Cidade B', 'Trilha Norte', 'Aguardando', 'Não emite NF'),
   c('Cidade B', 'Lancha Maré', 'Recebido', 'Recebido'),
