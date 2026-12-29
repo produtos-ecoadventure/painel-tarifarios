@@ -1,6 +1,6 @@
 # Painel de tarifários 2027
 
-Mostra quais fornecedores já mandaram o tarifário 2027, quais têm mais serviços e quem cobrar primeiro. O GitHub lê as duas planilhas de hora em hora, das 7h às 20h, e atualiza a página sozinho.
+Mostra quais fornecedores já mandaram o tarifário 2027, quais têm mais serviços e quem cobrar primeiro. O GitHub tenta ler as duas planilhas três vezes por hora, das 7h às 20h, e atualiza a página sozinho. Ele às vezes atrasa ou pula horários.
 
 **Página:** https://produtos-ecoadventure.github.io/painel-tarifarios/
 
