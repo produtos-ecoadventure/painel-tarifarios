@@ -76,7 +76,7 @@
     </div>
 
     <div id="hospedagens" role="tabpanel" aria-labelledby="aba-hospedagens" hidden>
-      <p class="manchete"><span data-h="recebidos">—</span> das <span data-h="total">—</span> hospedagens já mandaram o tarifário. Das <span data-h="faltam">—</span> que faltam, <span data-h="aConfirmar">—</span> estão com a solicitação a confirmar.</p>
+      <p class="manchete"><span data-h="recebidos">—</span> das <span data-h="total">—</span> hospedagens já mandaram o tarifário. Faltam <span data-h="faltam">—</span>, entre elas <span data-h="maisPagasQueFaltam">—</span> das mais pagas em 2026, de prioridade 1.</p>
       <p class="apoio">Todas as hospedagens da aba Hospedagens da planilha de solicitação.</p>
       <section class="bloco">
         <h2>Onde falta, pela rota</h2>
@@ -87,7 +87,7 @@
         <h2>Quem cobrar primeiro</h2>
         <p class="apoio">As mais pagas em 2026 vêm antes, pela prioridade. As outras seguem em ordem alfabética.</p>
         <div class="filtros">
-          <label>Situação <select id="h-envio"><option value="falta">Falta enviar</option><option value="">Todas</option><option value="ok">Recebido</option><option value="confirmar">Solicitação a confirmar</option></select></label>
+          <label>Situação <select id="h-envio"><option value="falta">Falta enviar</option><option value="">Todas</option><option value="ok">Recebido</option></select></label>
           <label>Destino <select id="h-destino"></select></label>
           <label class="busca">Hospedagem <input id="h-texto" type="search"></label>
           <output class="total"><span id="h-quantos">—</span> hospedagens</output>
@@ -147,7 +147,7 @@
         <h2>Quem cobrar primeiro</h2>
         <p class="apoio">Pela prioridade e, dentro dela, em ordem alfabética.</p>
         <div class="filtros">
-          <label>Situação <select id="hp-envio"><option value="falta">Falta enviar</option><option value="">Todas</option><option value="ok">Recebido</option><option value="confirmar">Solicitação a confirmar</option><option value="fora">Fora do controle</option></select></label>
+          <label>Situação <select id="hp-envio"><option value="falta">Falta enviar</option><option value="">Todas</option><option value="ok">Recebido</option><option value="fora">Fora do controle</option></select></label>
           <label>Destino <select id="hp-destino"></select></label>
           <label class="busca">Hospedagem <input id="hp-texto" type="search"></label>
           <output class="total"><span id="hp-quantos">—</span> hospedagens</output>

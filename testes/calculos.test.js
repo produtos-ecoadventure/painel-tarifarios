@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as exemplo from '../exemplos/dados.js';
 import { montarPainel, porParada, separarFornecedores } from '../lib/calculos.js';
-import { lerCsv, lerServicos, lerControle } from '../lib/leitura.js';
+import { lerCsv, lerServicos, lerControle, lerHospedagens } from '../lib/leitura.js';
 import { abas } from '../config/planilhas.js';
 import { depara } from '../config/depara.js';
 import * as principais from '../config/principais.js';
@@ -69,7 +69,7 @@ test('principais: conta quem falta, com ou sem linha no controle', () => {
 });
 test('hospedagens: todas do controle, com as mais pagas na frente', () => {
   const { itens, paradas, ...n } = p.hospedagens;
-  assert.deepEqual(n, { total: 3, recebidos: 1, faltam: 2, aConfirmar: 1 });
+  assert.deepEqual(n, { total: 3, recebidos: 1, faltam: 2, maisPagasQueFaltam: 1 });
   assert.deepEqual(itens.map((i) => [i.nome, i.prioridade]), [['Hotel Farol', 1], ['Pousada Brisa', 2], ['Pousada Coral', null]]);
 });
 test('principais de serviços usam a situação já cruzada com a nota fiscal', () => {
@@ -91,6 +91,12 @@ test('a lista de principais não tem nome repetido nem valor', () => {
     for (const i of lista) assert.deepEqual(Object.keys(i).filter((k) => !['nome', 'prioridade', 'semLinha'].includes(k)), []);
     for (const i of lista) assert.ok([1, 2, 3].includes(i.prioridade), i.nome);
   }
+});
+test('hospedagens: todas contam como solicitadas, e a correção some quando a planilha muda', () => {
+  const linha = (nome, solicitacao, situacao) => ['', 'Atins', nome, '', '', '', '', solicitacao, situacao];
+  const ler = (...linhas) => lerHospedagens([['Rota', 'Destino', 'Fornecedor'], ...linhas], abas.hospedagens, [{ nome: 'Vila', situacao: 'Recebido', valeEnquanto: '' }]);
+  assert.deepEqual(ler(linha('Vila', 'A confirmar', ''), linha('Outra', 'A confirmar', '')).map((h) => [h.recebido, h.solicitacao]), [['Recebido', 'Solicitado'], ['Aguardando', 'Solicitado']]);
+  assert.equal(ler(linha('Vila', 'Solicitado', 'Sem previsão'))[0].recebido, 'Aguardando');
 });
 test('de-para sem ligação repetida', () => {
   const vistos = depara.map((d) => d.controle);

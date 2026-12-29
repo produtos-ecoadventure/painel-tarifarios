@@ -5,6 +5,9 @@
 //   Eduardo Taxi (São Luís) x EDUARDO TÁXI (ATINS)
 //   Natur (Barra Grande) x NATUR TURISMO
 //   Coop Jeri (Click Jeri) x COOP JERI
+// Nas hospedagens, também são diferentes:
+//   Pousada Angélica x Casa Angélica (Jericoacoara)
+//   Vila Jurará x Pousada Jurará (Atins)
 export const depara = [
   { controle: "Alberto Táxi", tabela: "ALBERTO (TÁXI SÃO LUÍS)" },
   { controle: "Daniel Táxi (TSTUR)", tabela: "TS TURISMO (DANIEL - TÁXI SÃO LUÍS)" },

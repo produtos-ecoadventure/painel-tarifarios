@@ -121,7 +121,7 @@ function desenharPorPrioridade(p) {
   const busca = semAcento($(`${p}-texto`).value.trim());
   const testes = {
     '': () => true, falta: (i) => !i.recebido, ok: (i) => i.recebido,
-    fora: (i) => i.grupo === 'Fora do controle', confirmar: (i) => i.situacao === 'Solicitação a confirmar',
+    fora: (i) => i.grupo === 'Fora do controle',
   };
   const lista = todos.filter((i) => testes[envio](i) && (!seletor.value || semUf(i.destino) === seletor.value) && (!busca || semAcento(i.nome).includes(busca)));
   $(`${p}-quantos`).textContent = lista.length;

@@ -1,3 +1,4 @@
+// Sakura e BRT ficaram de fora a pedido da equipe.
 // Principais fornecedores de 2026, escolhidos pela equipe.
 // A página é pública: não escreva aqui valores pagos, e mantenha a ordem alfabética.
 // "nome" precisa ser igual ao da planilha Solicitação de tarifários 2027 (abas Hospedagens e Receptivos).
@@ -78,7 +79,6 @@ export const servicos = [
   { nome: "Ava", prioridade: 3 },
   { nome: "Barratur", prioridade: 3 },
   { nome: "Beto lanchas", prioridade: 3 },
-  { nome: "BRT", prioridade: 2, semLinha: true },
   { nome: "Cassio Medeiros (Quadriciclo)", prioridade: 3 },
   { nome: "Coop Jeri (Click Jeri)", prioridade: 1 },
   { nome: "Diego Rodrigues Machado", prioridade: 3, semLinha: true },
@@ -93,7 +93,7 @@ export const servicos = [
   { nome: "Francisco Tutóia", prioridade: 2 },
   { nome: "Frank lanchas", prioridade: 3 },
   { nome: "Gabriel Hallyn SLZ", prioridade: 3 },
-  { nome: "Gleysson", prioridade: 2 },
+  { nome: "Gleysson", prioridade: 1 },
   { nome: "Guto Transfer", prioridade: 2 },
   { nome: "Isa Tour", prioridade: 3 },
   { nome: "Jandeson Santos Marcineiro", prioridade: 3, semLinha: true },
@@ -109,7 +109,7 @@ export const servicos = [
   { nome: "Maycon lanchas", prioridade: 2 },
   { nome: "Mirotur", prioridade: 1 },
   { nome: "Néia", prioridade: 2 },
-  { nome: "Patrick (Sarah Transporte)", prioridade: 3 },
+  { nome: "Patrick (Sarah Transporte)", prioridade: 2 },
   { nome: "Pedro Azevedo (guia em Parnaíba)", prioridade: 3, semLinha: true },
   { nome: "Prime Delta", prioridade: 3, semLinha: true },
   { nome: "Quadri & Aventuras", prioridade: 3 },
@@ -121,7 +121,6 @@ export const servicos = [
   { nome: "Romário", prioridade: 1 },
   { nome: "Rota das Dunas (Nael)", prioridade: 1 },
   { nome: "Rota Sol Tour", prioridade: 3 },
-  { nome: "Sakura (consolidadora)", prioridade: 1, semLinha: true },
   { nome: "Sócio lanchas", prioridade: 3 },
   { nome: "Solange", prioridade: 3 },
   { nome: "Suném", prioridade: 1 },
