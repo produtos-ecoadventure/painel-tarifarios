@@ -8,4 +8,5 @@ export const abas = {
     planilha: 'PLANILHA_CONTROLE_ID', gid: 1732573873,
     destino: 1, fornecedor: 2, solicitacao: 6, recebido: 7, situacao: 8, previsao: 9,
   },
+  hospedagens: { planilha: 'PLANILHA_CONTROLE_ID', gid: 1823557181, destino: 1, fornecedor: 2, solicitacao: 7, situacao: 8, previsao: 9 },
 };

@@ -55,6 +55,54 @@ function linhaDeTabela(celulas) {
   return tr;
 }
 
+function semResultado(corpo, colunas) {
+  const tr = el('tr');
+  const td = el('td', '', 'Nenhum fornecedor com esse filtro.');
+  td.colSpan = colunas;
+  tr.append(td);
+  corpo.replaceChildren(tr);
+}
+
+function desenharPrincipais() {
+  const p = painel.principais;
+  for (const e of document.querySelectorAll('[data-p]')) {
+    const [grupo, campo] = e.dataset.p.split('.');
+    e.textContent = p[grupo][campo];
+  }
+  for (const grupo of ['hospedagens', 'servicos']) {
+    const { recebidos, faltam, foraDoControle, total } = p[grupo];
+    $(`p-${grupo}`).replaceChildren(...[[recebidos, 'recebido'], [faltam - foraDoControle, 'andamento'], [foraDoControle, 'fora']]
+      .filter(([n]) => n).map(([n, classe]) => {
+        const b = el('i', classe);
+        b.style.width = `${(100 * n) / total}%`;
+        return b;
+      }));
+  }
+  const tipo = $('p-tipo').value;
+  const envio = $('p-envio').value;
+  const busca = semAcento($('p-texto').value.trim());
+  const lista = [['hospedagens', 'Hospedagem'], ['servicos', 'Serviço']]
+    .flatMap(([grupo, rotulo]) => p[grupo].itens.map((i) => ({ ...i, tipo: grupo, rotulo })))
+    .filter((i) => (!tipo || i.tipo === tipo) && (!busca || semAcento(i.nome).includes(busca)) &&
+      (!envio || (envio === 'ok' ? i.recebido : envio === 'fora' ? i.grupo === 'Fora do controle' : !i.recebido)))
+    .sort((a, b) => a.recebido - b.recebido || a.rotulo.localeCompare(b.rotulo, 'pt-BR') || a.nome.localeCompare(b.nome, 'pt-BR'));
+  $('p-quantos').textContent = lista.length;
+  if (!lista.length) return semResultado($('p-lista'), 7);
+  $('p-lista').replaceChildren(...lista.map((i) => linhaDeTabela([
+    [i.nome], [i.rotulo], [i.destino], [i.recebido ? 'Sim' : 'Não'], [i.situacao, CLASSE[i.grupo]], [i.previsao], [i.conferir.join('; ')],
+  ])));
+}
+
+function abrirAba(nome) {
+  for (const b of document.querySelectorAll('[role="tab"]')) {
+    const ativa = b.getAttribute('aria-controls') === nome;
+    b.setAttribute('aria-selected', ativa);
+    b.tabIndex = ativa ? 0 : -1;
+    $(b.getAttribute('aria-controls')).hidden = !ativa;
+  }
+}
+const abaDoEndereco = () => abrirAba(location.hash === '#principais' ? 'principais' : 'geral');
+
 function desenharLista() {
   const sit = $('f-situacao').value;
   const nf = $('f-nf').value;
@@ -68,12 +116,7 @@ function desenharLista() {
     [f.posicao, 'n'], [f.fornecedor], [f.servicos, 'n'], [f.maisVendidos, 'n'], [f.recebido ? 'Sim' : 'Não'],
     [f.situacao, CLASSE[f.grupo]], [f.notaFiscal], [f.previsao], [`${f.linhasComValor} de ${f.linhas}`, 'junto'], [f.conferir.join('; ')],
   ])));
-  if (!lista.length) {
-    const td = el('td', '', 'Nenhum fornecedor com esse filtro.');
-    td.colSpan = 10;
-    $('t-lista').append(el('tr'));
-    $('t-lista').lastChild.append(td);
-  }
+  if (!lista.length) semResultado($('t-lista'), 10);
 }
 
 function desenhar() {
@@ -95,6 +138,7 @@ function desenhar() {
   })));
   $('t-sem').replaceChildren(...painel.semServico.map((f) => linhaDeTabela([[f.fornecedor], [f.destino], [f.recebido ? 'Sim' : 'Não'], [f.situacao]])));
   desenharLista();
+  desenharPrincipais();
 }
 
 function avisar(texto) {
@@ -119,5 +163,18 @@ async function carregar() {
 
 $('atualizar').addEventListener('click', carregar);
 for (const id of ['f-situacao', 'f-nf']) $(id).addEventListener('change', () => painel && desenharLista());
+for (const id of ['p-tipo', 'p-envio']) $(id).addEventListener('change', () => painel && desenharPrincipais());
+$('p-texto').addEventListener('input', () => painel && desenharPrincipais());
+for (const b of document.querySelectorAll('[role="tab"]')) {
+  b.addEventListener('click', () => { history.replaceState(null, '', `#${b.getAttribute('aria-controls')}`); abaDoEndereco(); });
+  b.addEventListener('keydown', (ev) => {
+    if (!['ArrowLeft', 'ArrowRight'].includes(ev.key)) return;
+    const outra = document.querySelector('[role="tab"][aria-selected="false"]');
+    outra.click();
+    outra.focus();
+  });
+}
+addEventListener('hashchange', abaDoEndereco);
+abaDoEndereco();
 $('f-texto').addEventListener('input', () => painel && desenharLista());
 carregar();

@@ -26,6 +26,17 @@ export const notaFiscal = [
   { fornecedor: 'BUGGY SOL', status: 'EMITE', acrescimo: '' },
   { fornecedor: 'TRILHA NORTE', status: 'SEM INFORMAÇÃO', acrescimo: '' },
 ];
+const h = (destino, fornecedor, solicitacao, situacao = '') =>
+  ({ destino, fornecedor, solicitacao, situacao, previsao: '', recebido: situacao === 'Recebido' ? 'Recebido' : 'Aguardando' });
+export const hospedagens = [
+  h('Cidade A', 'Pousada Brisa', 'Solicitado', 'Recebido'),
+  h('Cidade A', 'Hotel Farol', 'Solicitado'),
+  h('Cidade B', 'Pousada Coral', 'A confirmar'),
+];
+export const principais = {
+  hospedagens: [{ nome: 'Hotel Farol' }, { nome: 'Pousada Brisa' }, { nome: 'Pousada Coral' }, { nome: 'Vila Areal', semLinha: true }],
+  servicos: [{ nome: 'Aurora Táxi' }, { nome: 'Buggy Sol' }, { nome: 'Guia Horizonte' }],
+};
 export const depara = [
   { controle: 'Aurora Táxi', tabela: 'TÁXI AURORA' },
   { controle: 'Aurora (repetido)', tabela: 'TÁXI AURORA' },

@@ -25,11 +25,17 @@ button:disabled { opacity: .6; cursor: progress; }
 .nota { color: var(--suave); font-size: 13px; }
 .painel { max-width: 1240px; margin: 0 auto; padding: 28px 16px 48px; display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); }
 .topo { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px 32px; }
-.abertura { max-width: 70ch; margin-top: 8px; }
+.abertura { max-width: 70ch; }
 .acoes { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; align-self: start; }
 .aviso { border: 1px solid var(--andamento); border-radius: 8px; padding: 10px 14px; }
 .numeros { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
 .numeros b { display: block; font-size: 34px; line-height: 1.2; font-weight: 600; font-variant-numeric: tabular-nums; }
+.parte { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); }
+.abas { display: flex; flex-wrap: wrap; gap: 4px 20px; border-bottom: 1px solid var(--linha); }
+.abas button { background: none; border: 0; border-bottom: 3px solid transparent; border-radius: 0; padding: 8px 2px; color: var(--suave); }
+.abas button[aria-selected="true"] { color: var(--tinta); border-color: var(--marca); }
+.dois { grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); }
+.dois .trilho { margin-top: 12px; height: 10px; }
 .duas { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); align-items: start; }
 .recebido { --c: var(--recebido); } .andamento { --c: var(--andamento); } .sem-nf { --c: var(--sem-nf); } .fora { --c: var(--fora); }
 .legenda { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 12px; font-size: 13px; color: var(--suave); }

@@ -21,6 +21,7 @@ Não há dependências nem etapa de build além de `scripts/gerar.js`. Mantenha 
 - `public/`: a página. Só desenha, não calcula
 - `config/planilhas.js`: abas e colunas lidas
 - `config/depara.js`: nomes que mudam de uma planilha para a outra
+- `config/principais.js`: hospedagens e serviços da aba "Principais fornecedores", só com nomes
 - `config/correcoes-nf.js`: notas fiscais confirmadas pela equipe e ainda erradas na planilha
 - `exemplos/dados.js`: dados inventados do modo demo e dos testes
 - `.github/workflows/publicar.yml`: testes, horários e publicação
@@ -33,6 +34,8 @@ Não há dependências nem etapa de build além de `scripts/gerar.js`. Mantenha 
 - Com mais de uma linha do mesmo fornecedor no controle, vale a mais avançada.
 - **Nota fiscal** vem da aba Fornecedores. Se ela não informa, vale o "Não emite NF" da coluna I. Se as duas se contradizem, o painel usa a aba Fornecedores e avisa em "A conferir".
 - "Linhas com valor" só conta preço ao lado do nome. `R$ (A DEFINIR)` não é preço.
+- **Principais fornecedores** é uma lista fechada pela equipe. O critério e os valores pagos ficam fora do repositório. "Faltam" é todo mundo que não está como Recebido, inclusive quem não tem linha no controle.
+- Na aba Hospedagens não existe a coluna "Tarifário recebido?": vale a situação (coluna I).
 - **Nunca ligue fornecedores por nome parecido sem a equipe confirmar.** Já houve quatro casos de pessoas diferentes, listados em `config/depara.js`.
 
 ## O repositório e a página são públicos

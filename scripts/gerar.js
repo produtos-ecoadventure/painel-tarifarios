@@ -4,7 +4,8 @@ import { cp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { abas } from '../config/planilhas.js';
 import { depara } from '../config/depara.js';
 import { correcoesNf } from '../config/correcoes-nf.js';
-import { lerCsv, lerServicos, lerControle, lerNotaFiscal } from '../lib/leitura.js';
+import * as principais from '../config/principais.js';
+import { lerCsv, lerServicos, lerControle, lerHospedagens, lerNotaFiscal } from '../lib/leitura.js';
 import { montarPainel } from '../lib/calculos.js';
 
 async function baixar(aba) {
@@ -24,15 +25,17 @@ async function baixar(aba) {
 }
 
 async function dadosReais() {
-  const [servicos, nf, controle] = await Promise.all([baixar(abas.servicos), baixar(abas.notaFiscal), baixar(abas.controle)]);
+  const [servicos, nf, controle, hospedagens] = await Promise.all(
+    [abas.servicos, abas.notaFiscal, abas.controle, abas.hospedagens].map(baixar));
   const dados = {
     servicos: lerServicos(servicos, abas.servicos),
     controle: lerControle(controle, abas.controle),
     notaFiscal: lerNotaFiscal(nf, abas.notaFiscal),
+    hospedagens: lerHospedagens(hospedagens, abas.hospedagens),
   };
   // Aba vazia é sinal de coluna mudada. Melhor manter a página anterior no ar do que publicar zeros.
   for (const [nome, linhas] of Object.entries(dados)) if (!linhas.length) throw new Error(`A leitura de "${nome}" veio vazia. Confira config/planilhas.js.`);
-  return { ...dados, depara, correcoesNf };
+  return { ...dados, depara, correcoesNf, principais };
 }
 
 const demo = process.argv.includes('--demo');
@@ -44,6 +47,15 @@ try {
   await writeFile('site/dados.json', JSON.stringify({ demo, atualizadoEm: new Date().toISOString(), ...painel }));
   const { maiorPendente, ...totais } = painel.resumo;
   console.log('Site montado em site/.', totais);
+  for (const [nome, { itens, ...n }] of Object.entries(painel.principais)) console.log(`Principais, ${nome}:`, n);
+  if (!demo) {
+    // Nome trocado na planilha faria o fornecedor sumir do controle sem ninguém notar.
+    const perdidos = ['hospedagens', 'servicos'].flatMap((g) => {
+      const fora = new Set(painel.principais[g].itens.filter((i) => i.grupo === 'Fora do controle').map((i) => i.nome));
+      return principais[g].filter((i) => !i.semLinha && fora.has(i.nome));
+    });
+    if (perdidos.length) console.log(`::warning::${perdidos.length} nome(s) de config/principais.js não existem mais na planilha de solicitação.`);
+  }
 } catch (e) {
   console.error(`Erro: ${e.message}`);
   process.exit(1);

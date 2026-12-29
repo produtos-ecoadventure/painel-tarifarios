@@ -5,6 +5,7 @@ import { montarPainel, separarFornecedores } from '../lib/calculos.js';
 import { lerCsv, lerServicos, lerControle } from '../lib/leitura.js';
 import { abas } from '../config/planilhas.js';
 import { depara } from '../config/depara.js';
+import * as principais from '../config/principais.js';
 
 const p = montarPainel(exemplo);
 const f = (nome) => p.fornecedores.find((x) => x.fornecedor === nome);
@@ -58,6 +59,23 @@ test('lê as abas pelas colunas configuradas e descarta telefone e observações
   assert.equal(lido[0].fornecedor, 'Fulano');
   assert.doesNotMatch(JSON.stringify(lido), /0000|reunião/);
   assert.throws(() => lerControle([linha], abas.controle), /títulos/);
+});
+test('principais: conta quem falta, com ou sem linha no controle', () => {
+  const { itens, ...n } = p.principais.hospedagens;
+  assert.deepEqual(n, { total: 4, recebidos: 1, faltam: 3, foraDoControle: 1 });
+  assert.deepEqual(itens.map((i) => [i.nome, i.situacao]), [
+    ['Hotel Farol', 'Aguardando'], ['Pousada Coral', 'Solicitação a confirmar'], ['Vila Areal', 'Fora do controle'], ['Pousada Brisa', 'Recebido']]);
+});
+test('principais de serviços usam a situação já cruzada com a nota fiscal', () => {
+  const s = Object.fromEntries(p.principais.servicos.itens.map((i) => [i.nome, i]));
+  assert.equal(s['Aurora Táxi'].recebido, true);
+  assert.equal(s['Buggy Sol'].situacao, 'Aguardando');
+});
+test('a lista de principais não tem nome repetido nem valor', () => {
+  for (const lista of [principais.hospedagens, principais.servicos]) {
+    assert.equal(new Set(lista.map((i) => i.nome)).size, lista.length);
+    for (const i of lista) assert.deepEqual(Object.keys(i).filter((k) => !['nome', 'semLinha'].includes(k)), []);
+  }
 });
 test('de-para sem ligação repetida', () => {
   const vistos = depara.map((d) => d.controle);
