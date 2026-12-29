@@ -52,7 +52,7 @@ try {
   await writeFile('site/dados.json', JSON.stringify({ demo, versao, atualizadoEm: new Date().toISOString(), ...painel }));
   const { maiorPendente, ...totais } = painel.resumo;
   console.log('Site montado em site/.', totais);
-  for (const [nome, { itens, ...n }] of Object.entries(painel.principais)) console.log(`Principais, ${nome}:`, n);
+  for (const [nome, { itens, paradas, ...n }] of Object.entries(painel.principais)) console.log(`Principais, ${nome}:`, n);
   if (!demo) {
     // Nome trocado na planilha faria o fornecedor sumir do controle sem ninguém notar.
     const perdidos = ['hospedagens', 'servicos'].flatMap((g) => {

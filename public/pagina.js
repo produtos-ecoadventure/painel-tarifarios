@@ -1,96 +1,128 @@
 // Só desenha. Toda conta é feita antes, em lib/calculos.js.
 const $ = (id) => document.getElementById(id);
-const CLASSE = { 'Recebido': 'recebido', 'Ainda não enviou': 'andamento', 'Não emite NF': 'sem-nf', 'Fora do controle': 'fora' };
+const CLASSE = { 'Recebido': 'recebido', 'Ainda não enviou': 'falta', 'Não emite NF': 'sem-nf', 'Fora do controle': 'fora' };
+const LEGENDA = { 'Recebido': 'Recebido', 'Ainda não enviou': 'Falta enviar', 'Não emite NF': 'Falta, não emite NF', 'Fora do controle': 'Sem linha no controle' };
+const PRIMEIROS = 30;
 const semAcento = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
 let painel = null;
+let tudo = false;
+const abertas = {};
 
 // O texto das planilhas entra sempre por textContent, nunca como HTML.
-function el(tag, classe, texto) {
+function el(tag, classe, ...filhos) {
   const e = document.createElement(tag);
   if (classe) e.className = classe;
-  if (texto != null) e.textContent = texto;
+  e.append(...filhos.filter((f) => f != null && f !== ''));
   return e;
 }
+const marca = (grupo) => el('i', `m ${CLASSE[grupo]}`);
+const celula = (classe, titulo, ...filhos) => {
+  const td = el('td', classe, ...filhos.map((f) => (typeof f === 'number' ? String(f) : f)));
+  if (titulo) td.dataset.t = titulo;
+  return td;
+};
+const situacao = (f) => {
+  const texto = el('span', '', f.situacao);
+  if (f.previsao && !f.recebido) texto.append(el('small', '', `previsão ${f.previsao}`));
+  return el('span', 'sit', marca(f.grupo), texto);
+};
 
-function barras(caixa, itens) {
-  const max = Math.max(1, ...itens.map((i) => i.partes.reduce((s, p) => s + p.n, 0)));
-  const dica = el('div', 'dica');
-  dica.hidden = true;
-  const linhas = itens.map((i) => {
-    const linha = el('div', 'barra');
-    const nome = el('div', 'nome', i.nome);
-    if (i.sub) nome.append(el('small', '', i.sub));
-    const trilho = el('div', 'trilho');
-    for (const p of i.partes.filter((x) => x.n)) {
-      const b = el('i', p.classe);
-      b.style.width = `${(100 * p.n) / max}%`;
-      trilho.append(b);
-    }
-    linha.append(nome, trilho, el('div', 'valor', i.valor));
-    const mostrar = (ev) => {
-      dica.textContent = i.dica;
-      dica.hidden = false;
-      const c = caixa.getBoundingClientRect();
-      const y = ev.clientY - c.top;
-      dica.style.left = `${Math.max(0, Math.min(ev.clientX - c.left + 12, c.width - dica.offsetWidth))}px`;
-      dica.style.top = `${y + 16 + dica.offsetHeight > c.height ? Math.max(0, y - dica.offsetHeight - 10) : y + 16}px`;
-    };
-    linha.addEventListener('pointermove', mostrar);
-    linha.addEventListener('pointerdown', mostrar);
-    linha.addEventListener('pointerleave', () => { dica.hidden = true; });
-    return linha;
+function desenharRota(id, paradas) {
+  // Abre com o destino em que falta mais gente.
+  const pior = [...paradas].sort((a, b) => (b.total - b.recebidos) - (a.total - a.recebidos))[0];
+  if (!paradas.some((p) => p.nome === abertas[id])) abertas[id] = pior?.nome;
+  const grupos = Object.keys(LEGENDA).filter((g) => paradas.some((p) => p.fornecedores.some((f) => f.grupo === g)));
+  const aberta = paradas.find((p) => p.nome === abertas[id]);
+
+  const botoes = paradas.map((p) => {
+    // De baixo para cima: primeiro quem já enviou.
+    const pilha = el('span', 'pilha', ...[...p.fornecedores].reverse().map((f) => marca(f.grupo)));
+    pilha.setAttribute('aria-hidden', 'true');
+    const b = el('button', `parada${p.naRota ? '' : ' desvio'}`, pilha, el('span', 'linha'),
+      el('span', 'rotulo', el('b', '', p.nome), el('span', '', `${p.recebidos} de ${p.total}`)));
+    b.type = 'button';
+    b.setAttribute('aria-expanded', p === aberta);
+    b.addEventListener('click', () => {
+      abertas[id] = p.nome;
+      desenharRota(id, paradas);
+      [...$(id).querySelectorAll('.parada')][paradas.indexOf(p)].focus();
+    });
+    return b;
   });
-  caixa.replaceChildren(...linhas, dica);
+
+  const faltam = aberta ? aberta.total - aberta.recebidos : 0;
+  const titulo = !faltam ? `${aberta?.nome}: todos já enviaram` : `${aberta.nome}: ${faltam === 1 ? 'falta 1' : `faltam ${faltam}`} de ${aberta.total}`;
+  const nomes = aberta && el('div', 'nomes', el('h3', '', titulo),
+    el('ul', '', ...aberta.fornecedores.map((f) => el('li', '', marca(f.grupo), f.nome))));
+  $(id).replaceChildren(
+    el('div', 'legenda', ...grupos.map((g) => el('span', '', marca(g), LEGENDA[g]))),
+    el('div', 'paradas', ...botoes), ...(nomes ? [nomes] : []));
 }
 
-function linhaDeTabela(celulas) {
-  const tr = el('tr');
-  for (const [texto, classe] of celulas) {
-    const simples = !classe || classe === 'n' || classe === 'junto';
-    const td = el('td', simples ? classe : '');
-    if (!simples) td.append(el('span', `ponto ${classe}`, texto));
-    else td.textContent = texto;
-    tr.append(td);
-  }
-  return tr;
-}
-
-function semResultado(corpo, colunas) {
-  const tr = el('tr');
+function vazio(corpo, colunas) {
   const td = el('td', '', 'Nenhum fornecedor com esse filtro.');
   td.colSpan = colunas;
-  tr.append(td);
-  corpo.replaceChildren(tr);
+  corpo.replaceChildren(el('tr', '', td));
+}
+
+function desenharLista() {
+  const sit = $('f-situacao').value;
+  const nf = $('f-nf').value;
+  const busca = semAcento($('f-texto').value.trim());
+  const maior = painel.fornecedores[0]?.servicos || 1;
+  const lista = painel.fornecedores.filter((f) =>
+    (!sit || (sit === '!' ? f.conferir.length : sit === 'falta' ? !f.recebido : f.grupo === sit)) &&
+    (!nf || (nf === '?' ? !/^(Emite|Não emite)/.test(f.notaFiscal) : f.notaFiscal.replace(/ \(.*$/, '') === nf)) &&
+    (!busca || semAcento([f.fornecedor, ...f.nomesNoControle].join(' ')).includes(busca)));
+  $('quantos').textContent = lista.length;
+  const resto = lista.length - PRIMEIROS;
+  $('mais-lista').hidden = tudo || resto <= 0;
+  $('mais-lista').textContent = `Mostrar os outros ${resto}`;
+  if (!lista.length) return vazio($('t-lista'), 7);
+  $('t-lista').replaceChildren(...(tudo ? lista : lista.slice(0, PRIMEIROS)).map((f) => {
+    const barra = el('i', f.recebido ? 'recebido' : '');
+    barra.style.width = `${(78 * f.servicos) / maior}%`;
+    return el('tr', '',
+      celula('nome', '', f.fornecedor),
+      celula('servicos', '', el('span', 'medida', barra, String(f.servicos))),
+      celula('n', 'Mais Vendidos', f.maisVendidos),
+      celula('', '', situacao(f)),
+      celula('', 'Nota fiscal', f.notaFiscal),
+      celula('n', 'Linhas com preço', `${f.linhasComValor} de ${f.linhas}`),
+      celula('conferir', '', f.conferir.join('; ')));
+  }));
 }
 
 function desenharPrincipais() {
   const p = painel.principais;
-  for (const e of document.querySelectorAll('[data-p]')) {
-    const [grupo, campo] = e.dataset.p.split('.');
-    e.textContent = p[grupo][campo];
-  }
-  for (const grupo of ['hospedagens', 'servicos']) {
-    const { recebidos, faltam, foraDoControle, total } = p[grupo];
-    $(`p-${grupo}`).replaceChildren(...[[recebidos, 'recebido'], [faltam - foraDoControle, 'andamento'], [foraDoControle, 'fora']]
-      .filter(([n]) => n).map(([n, classe]) => {
-        const b = el('i', classe);
-        b.style.width = `${(100 * n) / total}%`;
-        return b;
-      }));
-  }
   const tipo = $('p-tipo').value;
   const envio = $('p-envio').value;
   const busca = semAcento($('p-texto').value.trim());
   const lista = [['hospedagens', 'Hospedagem'], ['servicos', 'Serviço']]
     .flatMap(([grupo, rotulo]) => p[grupo].itens.map((i) => ({ ...i, tipo: grupo, rotulo })))
     .filter((i) => (!tipo || i.tipo === tipo) && (!busca || semAcento(i.nome).includes(busca)) &&
-      (!envio || (envio === 'ok' ? i.recebido : envio === 'fora' ? i.grupo === 'Fora do controle' : !i.recebido)))
-    .sort((a, b) => a.recebido - b.recebido || a.rotulo.localeCompare(b.rotulo, 'pt-BR') || a.nome.localeCompare(b.nome, 'pt-BR'));
+      (!envio || (envio === 'ok' ? i.recebido : envio === 'fora' ? i.grupo === 'Fora do controle' : !i.recebido)));
   $('p-quantos').textContent = lista.length;
-  if (!lista.length) return semResultado($('p-lista'), 7);
-  $('p-lista').replaceChildren(...lista.map((i) => linhaDeTabela([
-    [i.nome], [i.rotulo], [i.destino], [i.recebido ? 'Sim' : 'Não'], [i.situacao, CLASSE[i.grupo]], [i.previsao], [i.conferir.join('; ')],
-  ])));
+  if (!lista.length) return vazio($('p-lista'), 5);
+  $('p-lista').replaceChildren(...lista.map((i) => el('tr', '',
+    celula('nome', '', i.nome), celula('', '', i.rotulo), celula('', '', i.destino), celula('', '', situacao(i)), celula('conferir', '', i.conferir.join('; ')))));
+}
+
+function desenhar() {
+  for (const e of document.querySelectorAll('[data-r]')) e.textContent = painel.resumo[e.dataset.r] ?? '—';
+  for (const e of document.querySelectorAll('[data-p]')) {
+    const [grupo, campo] = e.dataset.p.split('.');
+    e.textContent = painel.principais[grupo][campo];
+  }
+  const hora = new Date(painel.atualizadoEm).toLocaleString('pt-BR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'America/Fortaleza' });
+  $('atualizado').textContent = painel.demo ? 'Dados inventados' : `Planilhas lidas em ${hora}`;
+  desenharRota('rota-geral', painel.paradas);
+  desenharRota('rota-hospedagens', painel.principais.hospedagens.paradas);
+  desenharRota('rota-servicos', painel.principais.servicos.paradas);
+  $('t-sem').replaceChildren(...painel.semServico.map((f) => el('tr', '',
+    celula('nome', '', f.fornecedor), celula('', '', f.destino), celula('', '', f.recebido ? 'Recebido' : f.situacao))));
+  desenharLista();
+  desenharPrincipais();
 }
 
 function abrirAba(nome) {
@@ -102,44 +134,6 @@ function abrirAba(nome) {
   }
 }
 const abaDoEndereco = () => abrirAba(location.hash === '#principais' ? 'principais' : 'geral');
-
-function desenharLista() {
-  const sit = $('f-situacao').value;
-  const nf = $('f-nf').value;
-  const busca = semAcento($('f-texto').value.trim());
-  const lista = painel.fornecedores.filter((f) =>
-    (!sit || (sit === '!' ? f.conferir.length : f.grupo === sit)) &&
-    (!nf || (nf === '?' ? !/^(Emite|Não emite)/.test(f.notaFiscal) : f.notaFiscal.replace(/ \(.*$/, '') === nf)) &&
-    (!busca || semAcento([f.fornecedor, ...f.nomesNoControle].join(' ')).includes(busca)));
-  $('quantos').textContent = lista.length;
-  $('t-lista').replaceChildren(...lista.map((f) => linhaDeTabela([
-    [f.posicao, 'n'], [f.fornecedor], [f.servicos, 'n'], [f.maisVendidos, 'n'], [f.recebido ? 'Sim' : 'Não'],
-    [f.situacao, CLASSE[f.grupo]], [f.notaFiscal], [f.previsao], [`${f.linhasComValor} de ${f.linhas}`, 'junto'], [f.conferir.join('; ')],
-  ])));
-  if (!lista.length) semResultado($('t-lista'), 10);
-}
-
-function desenhar() {
-  for (const e of document.querySelectorAll('[data-r]')) e.textContent = painel.resumo[e.dataset.r] ?? '—';
-  const hora = new Date(painel.atualizadoEm).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Fortaleza' });
-  $('atualizado').textContent = painel.demo ? 'Dados inventados' : `Planilhas lidas em ${hora}`;
-  barras($('g-ranking'), painel.fornecedores.slice(0, 20).map((f) => ({
-    nome: f.fornecedor, sub: f.situacao, valor: f.servicos, partes: [{ n: f.servicos, classe: CLASSE[f.grupo] }],
-    dica: `${f.fornecedor}\n${f.servicos} serviços, ${f.maisVendidos} Mais Vendidos\nSituação: ${f.situacao}\nNota fiscal: ${f.notaFiscal}\nLinhas com valor: ${f.linhasComValor} de ${f.linhas}`,
-  })));
-  const cor = { 'Recebido': 'recebido', 'Não emite NF': 'sem-nf', 'Sem situação': 'fora' };
-  barras($('g-situacao'), painel.porSituacao.map((s) => ({
-    nome: s.nome, valor: s.total, partes: [{ n: s.total, classe: cor[s.nome] ?? 'andamento' }], dica: `${s.nome}: ${s.total} linhas`,
-  })));
-  barras($('g-destino'), painel.porDestino.map((d) => ({
-    nome: d.nome, valor: `${d.recebidos} de ${d.total}`,
-    partes: [{ n: d.recebidos, classe: 'recebido' }, { n: d.total - d.recebidos, classe: 'fora' }],
-    dica: `${d.nome}\nRecebidos: ${d.recebidos}\nFaltam: ${d.total - d.recebidos}`,
-  })));
-  $('t-sem').replaceChildren(...painel.semServico.map((f) => linhaDeTabela([[f.fornecedor], [f.destino], [f.recebido ? 'Sim' : 'Não'], [f.situacao]])));
-  desenharLista();
-  desenharPrincipais();
-}
 
 function avisar(texto) {
   $('aviso').textContent = texto;
@@ -169,14 +163,16 @@ async function carregar() {
     avisar('');
     desenhar();
   } catch {
-    avisar('Não foi possível carregar os dados. Tente atualizar de novo.');
+    avisar('Não foi possível carregar os dados. Confira a internet e toque em Atualizar.');
   } finally {
     $('atualizar').disabled = false;
   }
 }
 
 $('atualizar').addEventListener('click', carregar);
-for (const id of ['f-situacao', 'f-nf']) $(id).addEventListener('change', () => painel && desenharLista());
+for (const id of ['f-situacao', 'f-nf']) $(id).addEventListener('change', () => { tudo = false; if (painel) desenharLista(); });
+$('f-texto').addEventListener('input', () => painel && desenharLista());
+$('mais-lista').addEventListener('click', () => { tudo = true; desenharLista(); });
 for (const id of ['p-tipo', 'p-envio']) $(id).addEventListener('change', () => painel && desenharPrincipais());
 $('p-texto').addEventListener('input', () => painel && desenharPrincipais());
 for (const b of document.querySelectorAll('[role="tab"]')) {
@@ -190,5 +186,4 @@ for (const b of document.querySelectorAll('[role="tab"]')) {
 }
 addEventListener('hashchange', abaDoEndereco);
 abaDoEndereco();
-$('f-texto').addEventListener('input', () => painel && desenharLista());
 carregar();

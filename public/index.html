@@ -6,100 +6,97 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="versao" content="VERSAO">
   <meta name="robots" content="noindex, nofollow">
-  <title>Tarifários 2027 por fornecedor</title>
+  <meta name="theme-color" content="#2a3767">
+  <title>Tarifários 2027, Eco Adventure Tour</title>
   <link rel="icon" href="./icone.svg" type="image/svg+xml">
+  <link rel="preload" href="./overpass.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./estilo.css?v=VERSAO">
   <script src="./pagina.js?v=VERSAO" type="module"></script>
 </head>
 <body>
-  <main id="painel" class="painel">
-    <header class="topo">
-      <div>
-        <h1>Tarifários 2027 por fornecedor</h1>
+  <header class="topo">
+    <div class="faixa">
+      <div class="marca">
+        <h1>Tarifários 2027</h1>
+        <p>Eco Adventure Tour</p>
       </div>
-      <div class="acoes">
-        <span id="atualizado" class="nota" role="status"></span>
+      <div class="leitura">
+        <span id="atualizado" role="status"></span>
         <button id="atualizar" type="button">Atualizar</button>
       </div>
-    </header>
+      <nav class="abas" role="tablist" aria-label="Partes do painel">
+        <button type="button" role="tab" id="aba-geral" aria-controls="geral" aria-selected="true">Todos os fornecedores</button>
+        <button type="button" role="tab" id="aba-principais" aria-controls="principais" aria-selected="false" tabindex="-1">Principais de 2026</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="faixa">
     <p id="aviso" class="aviso" role="alert" hidden></p>
 
-    <nav class="abas" role="tablist" aria-label="Partes do painel">
-      <button type="button" role="tab" id="aba-geral" aria-controls="geral" aria-selected="true">Visão geral</button>
-      <button type="button" role="tab" id="aba-principais" aria-controls="principais" aria-selected="false" tabindex="-1">Principais fornecedores</button>
-    </nav>
+    <div id="geral" role="tabpanel" aria-labelledby="aba-geral">
+      <p class="manchete"><span data-r="fornecedoresRecebidos">—</span> dos <span data-r="fornecedoresTotal">—</span> fornecedores já mandaram o tarifário. Entre os 10 que atendem mais serviços, <span data-r="top10Faltam">—</span> ainda não mandaram.</p>
+      <p class="apoio">Dos <span data-r="servicosTotal">—</span> serviços da Tabela de Prioritários, <span data-r="servicosCobertos">—</span> têm pelo menos um fornecedor com tarifário recebido. <span data-r="foraDoControle">—</span> fornecedores da tabela ainda não têm linha na planilha de solicitação.</p>
 
-    <div id="geral" class="parte" role="tabpanel" aria-labelledby="aba-geral">
-    <p class="abertura">Entre os 10 fornecedores com mais serviços na Tabela de Prioritários, o total com tarifário recebido é <b data-r="top10Recebidos">—</b>. O maior ainda pendente é <b data-r="maiorPendente">—</b>, com <b data-r="maiorPendenteServicos">—</b> serviços.</p>
-    <section class="numeros" aria-label="Números principais">
-      <div class="cartao"><span>Tarifários recebidos</span><b data-r="controleRecebidos">—</b><p class="nota">de <span data-r="controleTotal">—</span> linhas da aba Receptivos (coluna H)</p></div>
-      <div class="cartao"><span>Fornecedores com serviço que já enviaram</span><b data-r="fornecedoresRecebidos">—</b><p class="nota">de <span data-r="fornecedoresTotal">—</span> citados na aba Serviços 2027</p></div>
-      <div class="cartao"><span>Serviços com algum tarifário recebido</span><b data-r="servicosCobertos">—</b><p class="nota">de <span data-r="servicosTotal">—</span> serviços, quando ao menos um fornecedor dele já enviou</p></div>
-      <div class="cartao"><span>Fornecedores fora do controle</span><b data-r="foraDoControle">—</b><p class="nota">têm serviço na tabela, mas não aparecem na aba Receptivos</p></div>
-    </section>
+      <section class="bloco">
+        <h2>Onde falta, pela rota</h2>
+        <p class="apoio">Cada quadrado é uma linha da aba Receptivos. Escolha um destino para ver os nomes.</p>
+        <div class="rota" id="rota-geral"></div>
+      </section>
 
-    <section class="cartao">
-      <h2>Os 20 fornecedores com mais serviços e a situação de cada um</h2>
-      <p class="nota">Serviços distintos em que o fornecedor aparece, incluindo os compostos.</p>
-      <p class="legenda"><span class="recebido">Recebido</span><span class="andamento">Ainda não enviou</span><span class="sem-nf">Não emite NF</span><span class="fora">Fora do controle</span></p>
-      <div id="g-ranking" class="grafico"></div>
-    </section>
-
-    <div class="duas">
-      <section class="cartao"><h2>Situação das solicitações</h2><p class="nota">Linhas da aba Receptivos por situação (coluna I).</p><div id="g-situacao" class="grafico"></div></section>
-      <section class="cartao"><h2>Recebidos por destino</h2><p class="nota">Tarifários recebidos sobre o total de fornecedores de cada destino.</p><div id="g-destino" class="grafico"></div></section>
-    </div>
-
-    <section class="cartao">
-      <h2>Lista completa para cobrança</h2>
-      <p class="nota">Ordenada por quantidade de serviços. “Linhas com valor” conta as linhas da tabela em que o fornecedor já tem preço ao lado do nome.</p>
-      <div class="filtros">
-        <select id="f-situacao" aria-label="Filtrar por situação">
-          <option value="">Todas as situações</option><option>Recebido</option><option>Ainda não enviou</option><option>Não emite NF</option><option>Fora do controle</option><option value="!">Só os que têm algo a conferir</option>
-        </select>
-        <select id="f-nf" aria-label="Filtrar por nota fiscal">
-          <option value="">Toda nota fiscal</option><option>Emite</option><option>Emite com acréscimo</option><option>Não emite</option><option value="?">Sem definição</option>
-        </select>
-        <input id="f-texto" type="search" placeholder="Buscar fornecedor" aria-label="Buscar fornecedor">
-        <span class="nota"><span id="quantos">—</span> fornecedores na lista</span>
-      </div>
-      <div class="rolagem" tabindex="0" role="region" aria-label="Lista de fornecedores">
-        <table>
-          <thead><tr><th class="n">#</th><th>Fornecedor</th><th class="n">Serviços</th><th class="n">Mais Vendidos</th><th>Recebido?</th><th>Situação</th><th>Nota fiscal</th><th>Previsão</th><th>Linhas com valor</th><th>A conferir</th></tr></thead>
+      <section class="bloco">
+        <h2>Quem cobrar primeiro</h2>
+        <p class="apoio">Do fornecedor que atende mais serviços para o que atende menos.</p>
+        <div class="filtros">
+          <label>Situação
+            <select id="f-situacao">
+              <option value="falta">Falta enviar</option><option value="">Todas</option><option value="Recebido">Recebido</option><option value="Não emite NF">Não emite NF</option><option value="Fora do controle">Fora do controle</option><option value="!">Com algo a conferir</option>
+            </select></label>
+          <label>Nota fiscal
+            <select id="f-nf"><option value="">Todas</option><option>Emite</option><option>Emite com acréscimo</option><option>Não emite</option><option value="?">Sem definição</option></select></label>
+          <label class="busca">Fornecedor <input id="f-texto" type="search"></label>
+          <output class="total"><span id="quantos">—</span> fornecedores</output>
+        </div>
+        <table class="lista">
+          <thead><tr><th>Fornecedor</th><th>Serviços</th><th class="n">Mais Vendidos</th><th>Situação</th><th>Nota fiscal</th><th class="n">Linhas com preço</th><th>A conferir</th></tr></thead>
           <tbody id="t-lista"></tbody>
         </table>
-      </div>
-    </section>
+        <button type="button" class="mais" id="mais-lista" hidden></button>
+      </section>
 
-    <details class="cartao">
-      <summary>Estão no controle, mas sem serviço na tabela (<span data-r="controleSemServico">—</span>)</summary>
-      <div class="rolagem">
-        <table class="estreita"><thead><tr><th>Fornecedor</th><th>Destino</th><th>Recebido?</th><th>Situação</th></tr></thead><tbody id="t-sem"></tbody></table>
-      </div>
-    </details>
+      <section class="bloco">
+        <details>
+          <summary><span data-r="controleSemServico">—</span> fornecedores estão no controle, mas sem serviço na tabela</summary>
+          <table class="lista simples"><thead><tr><th>Fornecedor</th><th>Destino</th><th>Situação</th></tr></thead><tbody id="t-sem"></tbody></table>
+        </details>
+      </section>
     </div>
 
-    <div id="principais" class="parte" role="tabpanel" aria-labelledby="aba-principais" hidden>
-      <p>Hospedagens e serviços mais importantes para a Eco Adventure em 2026, e quantos ainda faltam enviar os valores de 2027.</p>
-      <section class="numeros dois" aria-label="Quantos faltam">
-        <div class="cartao"><span>Hospedagens que faltam enviar</span><b data-p="hospedagens.faltam">—</b><p class="nota">de <span data-p="hospedagens.total">—</span>. Já enviaram: <span data-p="hospedagens.recebidos">—</span>. Fora do controle: <span data-p="hospedagens.foraDoControle">—</span></p><div class="trilho" id="p-hospedagens"></div></div>
-        <div class="cartao"><span>Serviços que faltam enviar</span><b data-p="servicos.faltam">—</b><p class="nota">de <span data-p="servicos.total">—</span>. Já enviaram: <span data-p="servicos.recebidos">—</span>. Fora do controle: <span data-p="servicos.foraDoControle">—</span></p><div class="trilho" id="p-servicos"></div></div>
+    <div id="principais" role="tabpanel" aria-labelledby="aba-principais" hidden>
+      <p class="manchete">Faltam <span data-p="hospedagens.faltam">—</span> das <span data-p="hospedagens.total">—</span> hospedagens e <span data-p="servicos.faltam">—</span> dos <span data-p="servicos.total">—</span> fornecedores de serviço com que mais trabalhamos em 2026.</p>
+      <p class="apoio">Entre eles, <span data-p="hospedagens.foraDoControle">—</span> hospedagens e <span data-p="servicos.foraDoControle">—</span> fornecedores de serviço ainda não têm linha na planilha de solicitação.</p>
+
+      <section class="bloco">
+        <h2>Hospedagens, pela rota</h2>
+        <div class="rota" id="rota-hospedagens"></div>
       </section>
-      <section class="cartao">
-        <h2>Quem falta e quem já enviou</h2>
-        <p class="nota">Quem falta aparece primeiro, em ordem alfabética. “Fora do controle” ainda não tem linha na planilha de solicitação.</p>
+      <section class="bloco">
+        <h2>Serviços, pela rota</h2>
+        <div class="rota" id="rota-servicos"></div>
+      </section>
+
+      <section class="bloco">
+        <h2>Lista dos principais</h2>
         <div class="filtros">
-          <select id="p-tipo" aria-label="Filtrar por tipo"><option value="">Hospedagens e serviços</option><option value="hospedagens">Só hospedagens</option><option value="servicos">Só serviços</option></select>
-          <select id="p-envio" aria-label="Filtrar por envio"><option value="">Todos</option><option value="falta">Faltam enviar</option><option value="ok">Já enviaram</option><option value="fora">Fora do controle</option></select>
-          <input id="p-texto" type="search" placeholder="Buscar fornecedor" aria-label="Buscar entre os principais">
-          <span class="nota"><span id="p-quantos">—</span> na lista</span>
+          <label>Tipo <select id="p-tipo"><option value="">Hospedagens e serviços</option><option value="hospedagens">Hospedagens</option><option value="servicos">Serviços</option></select></label>
+          <label>Situação <select id="p-envio"><option value="falta">Falta enviar</option><option value="">Todas</option><option value="ok">Recebido</option><option value="fora">Fora do controle</option></select></label>
+          <label class="busca">Fornecedor <input id="p-texto" type="search"></label>
+          <output class="total"><span id="p-quantos">—</span> fornecedores</output>
         </div>
-        <div class="rolagem" tabindex="0" role="region" aria-label="Principais fornecedores">
-          <table class="estreita">
-            <thead><tr><th>Fornecedor</th><th>Tipo</th><th>Destino</th><th>Enviou?</th><th>Situação</th><th>Previsão</th><th>A conferir</th></tr></thead>
-            <tbody id="p-lista"></tbody>
-          </table>
-        </div>
+        <table class="lista principais">
+          <thead><tr><th>Fornecedor</th><th>Tipo</th><th>Destino</th><th>Situação</th><th>A conferir</th></tr></thead>
+          <tbody id="p-lista"></tbody>
+        </table>
       </section>
     </div>
   </main>

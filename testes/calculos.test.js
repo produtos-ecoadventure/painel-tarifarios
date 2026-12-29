@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as exemplo from '../exemplos/dados.js';
-import { montarPainel, separarFornecedores } from '../lib/calculos.js';
+import { montarPainel, porParada, separarFornecedores } from '../lib/calculos.js';
 import { lerCsv, lerServicos, lerControle } from '../lib/leitura.js';
 import { abas } from '../config/planilhas.js';
 import { depara } from '../config/depara.js';
@@ -61,7 +61,7 @@ test('lê as abas pelas colunas configuradas e descarta telefone e observações
   assert.throws(() => lerControle([linha], abas.controle), /títulos/);
 });
 test('principais: conta quem falta, com ou sem linha no controle', () => {
-  const { itens, ...n } = p.principais.hospedagens;
+  const { itens, paradas, ...n } = p.principais.hospedagens;
   assert.deepEqual(n, { total: 4, recebidos: 1, faltam: 3, foraDoControle: 1 });
   assert.deepEqual(itens.map((i) => [i.nome, i.situacao]), [
     ['Hotel Farol', 'Aguardando'], ['Pousada Coral', 'Solicitação a confirmar'], ['Vila Areal', 'Fora do controle'], ['Pousada Brisa', 'Recebido']]);
@@ -70,6 +70,14 @@ test('principais de serviços usam a situação já cruzada com a nota fiscal', 
   const s = Object.fromEntries(p.principais.servicos.itens.map((i) => [i.nome, i]));
   assert.equal(s['Aurora Táxi'].recebido, true);
   assert.equal(s['Buggy Sol'].situacao, 'Aguardando');
+});
+test('paradas seguem a ordem da rota e somam todas as linhas', () => {
+  const linha = (nome, destino, recebido) => ({ nome, destino, recebido, situacao: '', grupo: recebido ? 'Recebido' : 'Ainda não enviou' });
+  const paradas = porParada([linha('A', 'Teresina', false), linha('B', 'Parnaíba', true), linha('C', 'São Luís', false), linha('D', 'Parnaíba', false), linha('E', 'Tutóia (MA)', false), linha('F', '', false)]);
+  assert.deepEqual(paradas.map((x) => x.nome), ['São Luís', 'Tutóia', 'Parnaíba', 'Teresina', 'Sem linha no controle']);
+  assert.deepEqual(paradas[2].fornecedores.map((x) => x.nome), ['D', 'B']);
+  assert.equal(p.paradas.reduce((n, x) => n + x.total, 0), p.resumo.controleTotal);
+  assert.equal(p.paradas.reduce((n, x) => n + x.recebidos, 0), p.resumo.controleRecebidos);
 });
 test('a lista de principais não tem nome repetido nem valor', () => {
   for (const lista of [principais.hospedagens, principais.servicos]) {
