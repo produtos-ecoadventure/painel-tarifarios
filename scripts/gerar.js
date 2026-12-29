@@ -55,7 +55,7 @@ try {
   await writeFile('site/dados.json', JSON.stringify({ demo, versao, atualizadoEm: new Date().toISOString(), ...painel }));
   const { maiorPendente, ...totais } = painel.resumo;
   console.log('Site montado em site/.', totais);
-  for (const [nome, { itens, paradas, ...n }] of Object.entries(painel.principais)) console.log(`Principais, ${nome}:`, n);
+  for (const [nome, { itens, paradas, prioridades, ...n }] of Object.entries(painel.principais)) console.log(`Principais, ${nome}:`, n);
   const { trechos, primeiro, depois, semSaida, ...rota } = painel.rota;
   console.log('Rota das Emoções:', rota);
   if (!demo) {

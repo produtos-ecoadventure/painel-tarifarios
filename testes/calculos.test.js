@@ -61,10 +61,16 @@ test('lê as abas pelas colunas configuradas e descarta telefone e observações
   assert.throws(() => lerControle([linha], abas.controle), /títulos/);
 });
 test('principais: conta quem falta, com ou sem linha no controle', () => {
-  const { itens, paradas, ...n } = p.principais.hospedagens;
-  assert.deepEqual(n, { total: 4, recebidos: 1, faltam: 3, foraDoControle: 1 });
+  const { itens, paradas, prioridades, ...n } = p.principais.hospedagens;
+  assert.deepEqual(n, { total: 3, recebidos: 1, faltam: 2, foraDoControle: 1 });
+  assert.deepEqual(prioridades.map((x) => [x.prioridade, x.total, x.faltam]), [[1, 2, 2], [2, 1, 0], [3, 0, 0]]);
   assert.deepEqual(itens.map((i) => [i.nome, i.situacao]), [
-    ['Hotel Farol', 'Aguardando'], ['Pousada Coral', 'Solicitação a confirmar'], ['Vila Areal', 'Fora do controle'], ['Pousada Brisa', 'Recebido']]);
+    ['Hotel Farol', 'Aguardando'], ['Vila Areal', 'Fora do controle'], ['Pousada Brisa', 'Recebido']]);
+});
+test('hospedagens: todas do controle, com as mais pagas na frente', () => {
+  const { itens, paradas, ...n } = p.hospedagens;
+  assert.deepEqual(n, { total: 3, recebidos: 1, faltam: 2, aConfirmar: 1 });
+  assert.deepEqual(itens.map((i) => [i.nome, i.prioridade]), [['Hotel Farol', 1], ['Pousada Brisa', 2], ['Pousada Coral', null]]);
 });
 test('principais de serviços usam a situação já cruzada com a nota fiscal', () => {
   const s = Object.fromEntries(p.principais.servicos.itens.map((i) => [i.nome, i]));
@@ -82,7 +88,8 @@ test('paradas seguem a ordem da rota e somam todas as linhas', () => {
 test('a lista de principais não tem nome repetido nem valor', () => {
   for (const lista of [principais.hospedagens, principais.servicos]) {
     assert.equal(new Set(lista.map((i) => i.nome)).size, lista.length);
-    for (const i of lista) assert.deepEqual(Object.keys(i).filter((k) => !['nome', 'semLinha'].includes(k)), []);
+    for (const i of lista) assert.deepEqual(Object.keys(i).filter((k) => !['nome', 'prioridade', 'semLinha'].includes(k)), []);
+    for (const i of lista) assert.ok([1, 2, 3].includes(i.prioridade), i.nome);
   }
 });
 test('de-para sem ligação repetida', () => {

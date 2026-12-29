@@ -38,8 +38,8 @@ export const hospedagens = [
   h('Cidade B', 'Pousada Coral', 'A confirmar'),
 ];
 export const principais = {
-  hospedagens: [{ nome: 'Hotel Farol' }, { nome: 'Pousada Brisa' }, { nome: 'Pousada Coral' }, { nome: 'Vila Areal', semLinha: true }],
-  servicos: [{ nome: 'Aurora Táxi' }, { nome: 'Buggy Sol' }, { nome: 'Guia Horizonte' }],
+  hospedagens: [{ nome: 'Hotel Farol', prioridade: 1 }, { nome: 'Pousada Brisa', prioridade: 2 }, { nome: 'Vila Areal', prioridade: 1, semLinha: true }],
+  servicos: [{ nome: 'Aurora Táxi', prioridade: 1 }, { nome: 'Buggy Sol', prioridade: 2 }, { nome: 'Guia Horizonte', prioridade: 3 }],
 };
 export const depara = [
   { controle: 'Aurora Táxi', tabela: 'TÁXI AURORA' },

@@ -24,7 +24,7 @@ Não há dependências nem etapa de build além de `scripts/gerar.js`. Mantenha 
 - `public/`: a página. Só desenha, não calcula
 - `config/planilhas.js`: abas e colunas lidas
 - `config/depara.js`: nomes que mudam de uma planilha para a outra
-- `config/principais.js`: hospedagens e serviços da aba "Principais fornecedores", só com nomes
+- `config/principais.js`: hospedagens e serviços das abas "mais pagos", só com nome e prioridade
 - `config/correcoes-nf.js`: notas fiscais confirmadas pela equipe e ainda erradas na planilha
 - `exemplos/dados.js`: dados inventados do modo demo e dos testes
 - `.github/workflows/publicar.yml`: testes, horários e publicação
@@ -38,7 +38,8 @@ Não há dependências nem etapa de build além de `scripts/gerar.js`. Mantenha 
 - **Nota fiscal** vem da aba Fornecedores. Se ela não informa, vale o "Não emite NF" da coluna I. Se as duas se contradizem, o painel usa a aba Fornecedores e avisa em "A conferir".
 - "Linhas com valor" só conta preço ao lado do nome. `R$ (A DEFINIR)` não é preço.
 - **Budget** de um serviço só fecha com valor de no mínimo 3 fornecedores distintos em cada linha (faixa de pax). Em `A + B`, a cotação vale quando os dois têm valor, e conta como uma, de A.
-- **Principais fornecedores** é uma lista fechada pela equipe. O critério e os valores pagos ficam fora do repositório. "Faltam" é todo mundo que não está como Recebido, inclusive quem não tem linha no controle.
+- As abas são cinco: Serviços, Hospedagens, Serviços mais pagos, Hospedagens mais pagas e Rota das Emoções.
+- **Mais pagos** é a lista da planilha de valores pagos em 2026. Os valores ficam fora do repositório; o que aparece é a prioridade: 1 para quem soma a primeira metade do total pago, 2 até 80%, 3 para o resto. "Faltam" é todo mundo que não está como Recebido, inclusive quem não tem linha no controle.
 - Na aba Hospedagens não existe a coluna "Tarifário recebido?": vale a situação (coluna I).
 - **Nunca ligue fornecedores por nome parecido sem a equipe confirmar.** Já houve quatro casos de pessoas diferentes, listados em `config/depara.js`.
 

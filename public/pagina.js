@@ -3,9 +3,14 @@ const $ = (id) => document.getElementById(id);
 const CLASSE = { 'Recebido': 'recebido', 'Ainda não enviou': 'falta', 'Não emite NF': 'sem-nf', 'Fora do controle': 'fora' };
 const LEGENDA = { 'Recebido': 'Recebido', 'Ainda não enviou': 'Falta enviar', 'Não emite NF': 'Falta, não emite NF', 'Fora do controle': 'Sem linha no controle' };
 const PRIMEIROS = 30;
+const ABAS = ['servicos', 'hospedagens', 'servicos-pagos', 'hospedagens-pagas', 'emocoes'];
+// Endereços de versões anteriores da página.
+const APELIDOS = { geral: 'servicos', principais: 'servicos-pagos' };
+const estreita = matchMedia('(max-width: 1080px)');
 const semAcento = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
 let painel = null;
 let tudo = false;
+const abertasListas = {};
 const abertas = {};
 
 // O texto das planilhas entra sempre por textContent, nunca como HTML.
@@ -54,9 +59,11 @@ function desenharRota(id, paradas) {
   const titulo = !faltam ? `${aberta?.nome}: todos já enviaram` : `${aberta.nome}: ${faltam === 1 ? 'falta 1' : `faltam ${faltam}`} de ${aberta.total}`;
   const nomes = aberta && el('div', 'nomes', el('h3', '', titulo),
     el('ul', '', ...aberta.fornecedores.map((f) => el('li', '', marca(f.grupo), f.nome))));
+  const percurso = el('div', `paradas${estreita.matches || paradas.length > 14 ? ' vertical' : ''}`, ...botoes);
+  percurso.style.setProperty('--linhas', Math.ceil(paradas.length / 2));
   $(id).replaceChildren(
     el('div', 'legenda', ...grupos.map((g) => el('span', '', marca(g), LEGENDA[g]))),
-    el('div', 'paradas', ...botoes), ...(nomes ? [nomes] : []));
+    percurso, ...(nomes ? [nomes] : []));
 }
 
 function vazio(corpo, colunas) {
@@ -93,36 +100,72 @@ function desenharLista() {
   }));
 }
 
-function desenharPrincipais() {
-  const p = painel.principais;
-  const tipo = $('p-tipo').value;
-  const envio = $('p-envio').value;
-  const busca = semAcento($('p-texto').value.trim());
-  const lista = [['hospedagens', 'Hospedagem'], ['servicos', 'Serviço']]
-    .flatMap(([grupo, rotulo]) => p[grupo].itens.map((i) => ({ ...i, tipo: grupo, rotulo })))
-    .filter((i) => (!tipo || i.tipo === tipo) && (!busca || semAcento(i.nome).includes(busca)) &&
-      (!envio || (envio === 'ok' ? i.recebido : envio === 'fora' ? i.grupo === 'Fora do controle' : !i.recebido)));
-  $('p-quantos').textContent = lista.length;
-  if (!lista.length) return vazio($('p-lista'), 5);
-  $('p-lista').replaceChildren(...lista.map((i) => el('tr', '',
-    celula('nome', '', i.nome), celula('', '', i.rotulo), celula('', '', i.destino), celula('', '', situacao(i)), celula('conferir', '', i.conferir.join('; ')))));
+// As três listas com prioridade: h (hospedagens), sp (serviços mais pagos), hp (hospedagens mais pagas).
+const LISTAS = {
+  h: { itens: () => painel.hospedagens.itens, colunas: 4 },
+  sp: { itens: () => painel.principais.servicos.itens, colunas: 6, detalhes: true },
+  hp: { itens: () => painel.principais.hospedagens.itens, colunas: 4 },
+};
+const semUf = (d) => d.replace(/\s*\([A-Z]{2}\)$/, '');
+
+function desenharPorPrioridade(p) {
+  const { itens, colunas, detalhes } = LISTAS[p];
+  const todos = itens();
+  const seletor = $(`${p}-destino`);
+  const escolhido = seletor.value;
+  const destinos = [...new Set(todos.map((i) => semUf(i.destino)).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  seletor.replaceChildren(new Option('Todos', ''), ...destinos.map((d) => new Option(d)));
+  seletor.value = destinos.includes(escolhido) ? escolhido : '';
+
+  const envio = $(`${p}-envio`).value;
+  const busca = semAcento($(`${p}-texto`).value.trim());
+  const testes = {
+    '': () => true, falta: (i) => !i.recebido, ok: (i) => i.recebido,
+    fora: (i) => i.grupo === 'Fora do controle', confirmar: (i) => i.situacao === 'Solicitação a confirmar',
+  };
+  const lista = todos.filter((i) => testes[envio](i) && (!seletor.value || semUf(i.destino) === seletor.value) && (!busca || semAcento(i.nome).includes(busca)));
+  $(`${p}-quantos`).textContent = lista.length;
+  const limite = abertasListas[p] ? Infinity : 40;
+  $(`${p}-mais`).hidden = lista.length <= limite;
+  $(`${p}-mais`).textContent = `Mostrar os outros ${lista.length - limite}`;
+  if (!lista.length) return vazio($(`${p}-lista`), colunas);
+  $(`${p}-lista`).replaceChildren(...lista.slice(0, limite).map((i) => el('tr', '',
+    celula('n', 'Prioridade', i.prioridade ?? ''), celula('nome', '', i.nome), celula('', '', semUf(i.destino)), celula('', '', situacao(i)),
+    ...(detalhes ? [celula('', 'Nota fiscal', i.notaFiscal), celula('conferir', '', i.conferir.join('; '))] : []))));
+}
+
+function desenharPrioridades(p, dados) {
+  const ordem = Object.keys(LEGENDA);
+  const presentes = ordem.filter((g) => dados.itens.some((i) => i.grupo === g));
+  $(`${p}-legenda`).replaceChildren(...presentes.map((g) => el('span', '', marca(g), LEGENDA[g])));
+  $(`${p}-prioridades`).replaceChildren(...dados.prioridades.map((n) => {
+    const pilha = el('div', 'pilha', ...[...n.grupos].sort((a, b) => ordem.indexOf(a) - ordem.indexOf(b)).map(marca));
+    pilha.setAttribute('aria-hidden', 'true');
+    return el('li', '', el('div', 'onde', el('b', '', `Prioridade ${n.prioridade}`), el('small', '', `faltam ${n.faltam} de ${n.total}`)), el('div', 'quanto', pilha));
+  }));
+}
+
+function desenharRotas() {
+  desenharRota('rota-servicos', painel.paradas);
+  desenharRota('rota-hospedagens', painel.hospedagens.paradas);
+  desenharRota('rota-servicos-pagos', painel.principais.servicos.paradas);
+  desenharRota('rota-hospedagens-pagas', painel.principais.hospedagens.paradas);
 }
 
 function desenhar() {
   for (const e of document.querySelectorAll('[data-r]')) e.textContent = painel.resumo[e.dataset.r] ?? '—';
-  for (const e of document.querySelectorAll('[data-p]')) {
-    const [grupo, campo] = e.dataset.p.split('.');
-    e.textContent = painel.principais[grupo][campo];
-  }
+  const dentro = (objeto, caminho) => caminho.split('.').reduce((o, k) => o?.[k], objeto) ?? '—';
+  for (const e of document.querySelectorAll('[data-p]')) e.textContent = dentro(painel.principais, e.dataset.p);
+  for (const e of document.querySelectorAll('[data-h]')) e.textContent = dentro(painel.hospedagens, e.dataset.h);
   const hora = new Date(painel.atualizadoEm).toLocaleString('pt-BR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'America/Fortaleza' });
   $('atualizado').textContent = painel.demo ? 'Dados inventados' : `Planilhas lidas em ${hora}`;
-  desenharRota('rota-geral', painel.paradas);
-  desenharRota('rota-hospedagens', painel.principais.hospedagens.paradas);
-  desenharRota('rota-servicos', painel.principais.servicos.paradas);
+  desenharRotas();
   $('t-sem').replaceChildren(...painel.semServico.map((f) => el('tr', '',
     celula('nome', '', f.fornecedor), celula('', '', f.destino), celula('', '', f.recebido ? 'Recebido' : f.situacao))));
   desenharLista();
-  desenharPrincipais();
+  for (const p of Object.keys(LISTAS)) desenharPorPrioridade(p);
+  desenharPrioridades('sp', painel.principais.servicos);
+  desenharPrioridades('hp', painel.principais.hospedagens);
   desenharEmocoes();
 }
 
@@ -146,7 +189,7 @@ function desenharEmocoes() {
     pilha.setAttribute('aria-hidden', 'true');
     return el('li', '', el('span', 'via'),
       el('div', 'onde', el('b', '', t.nome), el('small', '', `${t.total} serviços`)),
-      el('div', 'quanto', pilha, el('p', '', `Fecham hoje: ${t.hoje}. Com os principais: ${t.comPrincipais}. Com todos os citados: ${t.comTodos}. Hospedagens principais que já enviaram: ${t.hospedagens.recebidas} de ${t.hospedagens.total}.`)));
+      el('div', 'quanto', pilha, el('p', '', `Fecham hoje: ${t.hoje}. Com os mais pagos: ${t.comPrincipais}. Com todos os citados: ${t.comTodos}. Hospedagens mais pagas que já enviaram: ${t.hospedagens.recebidas} de ${t.hospedagens.total}.`)));
   }));
   const curta = 12;
   $('e-ordem').replaceChildren(...linhasDeOrdem(ordemToda ? r.primeiro : r.primeiro.slice(0, curta), 0));
@@ -169,10 +212,15 @@ function abrirAba(nome) {
     b.setAttribute('aria-selected', ativa);
     b.tabIndex = ativa ? 0 : -1;
     $(b.getAttribute('aria-controls')).hidden = !ativa;
+    // No celular as abas deslizam: traz a aberta para a vista.
+    if (ativa) b.parentElement.scrollLeft = b.offsetLeft - 40;
   }
 }
-const ABAS = ['geral', 'principais', 'emocoes'];
-const abaDoEndereco = () => abrirAba(ABAS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'geral');
+const abaDoEndereco = () => {
+  const pedida = location.hash.slice(1);
+  const aba = APELIDOS[pedida] ?? pedida;
+  abrirAba(ABAS.includes(aba) ? aba : ABAS[0]);
+};
 
 function avisar(texto) {
   $('aviso').textContent = texto;
@@ -213,8 +261,12 @@ for (const id of ['f-situacao', 'f-nf']) $(id).addEventListener('change', () => 
 $('f-texto').addEventListener('input', () => painel && desenharLista());
 $('mais-ordem').addEventListener('click', () => { ordemToda = true; desenharEmocoes(); });
 $('mais-lista').addEventListener('click', () => { tudo = true; desenharLista(); });
-for (const id of ['p-tipo', 'p-envio']) $(id).addEventListener('change', () => painel && desenharPrincipais());
-$('p-texto').addEventListener('input', () => painel && desenharPrincipais());
+for (const p of Object.keys(LISTAS)) {
+  for (const c of ['envio', 'destino']) $(`${p}-${c}`).addEventListener('change', () => { abertasListas[p] = false; if (painel) desenharPorPrioridade(p); });
+  $(`${p}-texto`).addEventListener('input', () => painel && desenharPorPrioridade(p));
+  $(`${p}-mais`).addEventListener('click', () => { abertasListas[p] = true; desenharPorPrioridade(p); });
+}
+estreita.addEventListener('change', () => painel && desenharRotas());
 for (const b of document.querySelectorAll('[role="tab"]')) {
   b.addEventListener('click', () => { history.replaceState(null, '', `#${b.getAttribute('aria-controls')}`); abaDoEndereco(); });
   b.addEventListener('keydown', (ev) => {
