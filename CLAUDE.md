@@ -1,6 +1,6 @@
 # Painel de tarifários 2027
 
-Painel da equipe de produtos da Eco Adventure. Cruza a **Tabela de Prioritários 2027** (quem atende cada serviço) com a planilha **Solicitação de tarifários 2027** (quem já mandou o tarifário) e mostra quem cobrar primeiro. O GitHub lê as planilhas de hora em hora, monta uma página estática e publica no GitHub Pages. Nada escreve nas planilhas.
+Painel da equipe de produtos da Eco Adventure. Cruza a **Tabela de Prioritários 2027** (quem atende cada serviço) com a planilha **Solicitação de tarifários 2027** (quem já mandou o tarifário) e mostra quem cobrar primeiro. O GitHub tenta ler as planilhas três vezes por hora, das 7h às 20h (ele atrasa ou pula horários; para forçar, `gh workflow run publicar.yml`), monta uma página estática e publica no GitHub Pages. Nada escreve nas planilhas.
 
 Converse, comente o código e escreva os commits em português do Brasil. Quem usa não é programador: explique o resultado, não a implementação.
 
