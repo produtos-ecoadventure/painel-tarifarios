@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as exemplo from '../exemplos/dados.js';
 import { montarPainel, separarFornecedores } from '../lib/calculos.js';
-import { lerServicos, lerControle } from '../lib/leitura.js';
+import { lerCsv, lerServicos, lerControle } from '../lib/leitura.js';
+import { abas } from '../config/planilhas.js';
 import { depara } from '../config/depara.js';
 
 const p = montarPainel(exemplo);
@@ -47,9 +48,16 @@ test('resumo e listas', () => {
   assert.equal(p.resumo.controleRecebidos, 2);
   assert.deepEqual(p.semServico.map((x) => x.fornecedor), ['Guia Horizonte']);
 });
-test('leitura junta colunas separadas pela linha', () => {
-  assert.deepEqual(lerServicos([['TÍTULO'], ['MV-001'], ['OS-002']], [[], ['A', '', 'B']]), [{ codigo: 'MV-001', cotacoes: ['A', 'B'] }, { codigo: 'OS-002', cotacoes: [] }]);
-  assert.equal(lerControle([['X', 'A'], ['X', 'B']], [['Solicitado', 'Recebido']])[1].recebido, '');
+test('lê CSV com aspas, vírgulas e quebras de linha dentro da célula', () => {
+  assert.deepEqual(lerCsv('a,"b, ""c""\nd",\r\n,,x'), [['a', 'b, "c"\nd', ''], ['', '', 'x']]);
+});
+test('lê as abas pelas colunas configuradas e descarta o telefone', () => {
+  assert.deepEqual(lerServicos([['TÍTULO'], ['MV-001', 'x', ' A ', '', 'B']], { codigo: 0, cotacoes: [2, 5] }), [{ codigo: 'MV-001', cotacoes: ['A', 'B'] }]);
+  const linha = ['1', 'Cidade', 'Fulano', '', '', '00 0000-0000', 'Solicitado', 'Recebido', 'Recebido'];
+  const lido = lerControle([['Título'], ['Rota', 'Destino', 'Fornecedor'], linha], abas.controle);
+  assert.equal(lido[0].fornecedor, 'Fulano');
+  assert.doesNotMatch(JSON.stringify(lido), /0000/);
+  assert.throws(() => lerControle([linha], abas.controle), /títulos/);
 });
 test('de-para sem ligação repetida', () => {
   const vistos = depara.map((d) => d.controle);

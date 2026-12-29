@@ -1,0 +1,50 @@
+name: Publicar painel
+on:
+  push:
+    branches: [main]
+  pull_request:
+  public:
+  workflow_dispatch:
+  schedule:
+    # De hora em hora, das 7h17 às 20h17 de Fortaleza (UTC-3).
+    - cron: '17 10-23 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: publicar-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+  publicar:
+    needs: testar
+    # No plano gratuito, o GitHub Pages só funciona com o repositório público.
+    if: github.event_name != 'pull_request' && !github.event.repository.private
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm run gerar
+        env:
+          PLANILHA_PRIORITARIOS_ID: ${{ secrets.PLANILHA_PRIORITARIOS_ID }}
+          PLANILHA_CONTROLE_ID: ${{ secrets.PLANILHA_CONTROLE_ID }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: pages
+        uses: actions/deploy-pages@v4

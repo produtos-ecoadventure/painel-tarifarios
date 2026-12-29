@@ -1,4 +1,4 @@
-// Só desenha. Toda conta é feita no servidor, em lib/calculos.js.
+// Só desenha. Toda conta é feita antes, em lib/calculos.js.
 const $ = (id) => document.getElementById(id);
 const CLASSE = { 'Recebido': 'recebido', 'Ainda não enviou': 'andamento', 'Não emite NF': 'sem-nf', 'Fora do controle': 'fora' };
 const semAcento = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
@@ -78,8 +78,8 @@ function desenharLista() {
 
 function desenhar() {
   for (const e of document.querySelectorAll('[data-r]')) e.textContent = painel.resumo[e.dataset.r] ?? '—';
-  const hora = new Date(painel.atualizadoEm).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-  $('atualizado').textContent = painel.demo ? 'Dados inventados' : `Lido das planilhas às ${hora}`;
+  const hora = new Date(painel.atualizadoEm).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Fortaleza' });
+  $('atualizado').textContent = painel.demo ? 'Dados inventados' : `Planilhas lidas em ${hora}`;
   barras($('g-ranking'), painel.fornecedores.slice(0, 20).map((f) => ({
     nome: f.fornecedor, sub: f.situacao, valor: f.servicos, partes: [{ n: f.servicos, classe: CLASSE[f.grupo] }],
     dica: `${f.fornecedor}\n${f.servicos} serviços, ${f.maisVendidos} Mais Vendidos\nSituação: ${f.situacao}\nNota fiscal: ${f.notaFiscal}\nLinhas com valor: ${f.linhasComValor} de ${f.linhas}`,
@@ -105,37 +105,19 @@ function avisar(texto) {
 async function carregar() {
   $('atualizar').disabled = true;
   try {
-    const r = await fetch('/api/dados');
-    const corpo = await r.json();
-    $('entrada').hidden = r.status !== 401;
-    $('painel').hidden = r.status === 401;
-    if (r.status === 401) return $('senha').focus();
-    if (!r.ok) return avisar(corpo.erro);
-    painel = corpo;
+    const r = await fetch(`./dados.json?t=${Date.now()}`, { cache: 'no-store' });
+    if (!r.ok) throw new Error();
+    painel = await r.json();
     avisar('');
     desenhar();
   } catch {
-    $('painel').hidden = false;
-    avisar('Sem conexão com o servidor. Tente atualizar de novo.');
+    avisar('Não foi possível carregar os dados. Tente atualizar de novo.');
   } finally {
     $('atualizar').disabled = false;
   }
 }
 
-$('form-senha').addEventListener('submit', async (ev) => {
-  ev.preventDefault();
-  $('erro-senha').textContent = '';
-  try {
-    const r = await fetch('/api/sessao', {
-      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ senha: $('senha').value }),
-    });
-    if (!r.ok) { $('erro-senha').textContent = (await r.json()).erro; return; }
-    $('senha').value = '';
-    await carregar();
-  } catch { $('erro-senha').textContent = 'Sem conexão com o servidor.'; }
-});
 $('atualizar').addEventListener('click', carregar);
-$('sair').addEventListener('click', async () => { await fetch('/api/sessao', { method: 'DELETE' }); location.reload(); });
 for (const id of ['f-situacao', 'f-nf']) $(id).addEventListener('change', () => painel && desenharLista());
 $('f-texto').addEventListener('input', () => painel && desenharLista());
 carregar();
