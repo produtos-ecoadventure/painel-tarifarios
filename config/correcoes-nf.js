@@ -7,4 +7,10 @@ export const correcoesNf = [
     valeEnquanto: 'EMITE COM ACRÉSCIMO',
     origem: 'Confirmado pela equipe em 29/12/2026',
   },
+  {
+    fornecedor: 'SATUR TURISMO',
+    status: 'EMITE',
+    valeEnquanto: 'NÃO EMITE',
+    origem: 'Confirmado pela equipe em 29/12/2026',
+  },
 ];
