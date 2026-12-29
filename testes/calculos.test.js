@@ -92,11 +92,16 @@ test('a lista de principais não tem nome repetido nem valor', () => {
     for (const i of lista) assert.ok([1, 2, 3].includes(i.prioridade), i.nome);
   }
 });
-test('hospedagens: todas contam como solicitadas, e a correção some quando a planilha muda', () => {
+test('hospedagens: a correção some quando a planilha muda', () => {
   const linha = (nome, solicitacao, situacao) => ['', 'Atins', nome, '', '', '', '', solicitacao, situacao];
   const ler = (...linhas) => lerHospedagens([['Rota', 'Destino', 'Fornecedor'], ...linhas], abas.hospedagens, [{ nome: 'Vila', situacao: 'Recebido', valeEnquanto: '' }]);
-  assert.deepEqual(ler(linha('Vila', 'A confirmar', ''), linha('Outra', 'A confirmar', '')).map((h) => [h.recebido, h.solicitacao]), [['Recebido', 'Solicitado'], ['Aguardando', 'Solicitado']]);
+  assert.deepEqual(ler(linha('Vila', 'A confirmar', ''), linha('Outra', 'A confirmar', '')).map((h) => h.recebido), ['Recebido', 'Aguardando']);
   assert.equal(ler(linha('Vila', 'Solicitado', 'Sem previsão'))[0].recebido, 'Aguardando');
+});
+test('quem está sem situação no controle conta como aguardando', () => {
+  const f = p.semServico.find((x) => x.fornecedor === 'Guia Horizonte');
+  assert.equal(f.situacao, 'Aguardando');
+  assert.doesNotMatch(JSON.stringify(p), /Sem situação|a confirmar/i);
 });
 test('de-para sem ligação repetida', () => {
   const vistos = depara.map((d) => d.controle);

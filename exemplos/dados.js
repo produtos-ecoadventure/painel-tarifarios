@@ -14,7 +14,7 @@ export const servicos = [
   linha('AV-001'),
 ];
 const c = (destino, fornecedor, recebido, situacao, previsao = '') =>
-  ({ destino, fornecedor, solicitacao: 'Solicitado', recebido, situacao, previsao });
+  ({ destino, fornecedor, recebido, situacao, previsao });
 export const controle = [
   c('Cidade A', 'Aurora Táxi', 'Recebido', 'Recebido'),
   c('Cidade A', 'Aurora (repetido)', 'Aguardando', 'Previsto', 'jan./2027'),
@@ -30,12 +30,12 @@ export const notaFiscal = [
   { fornecedor: 'BUGGY SOL', status: 'EMITE', acrescimo: '' },
   { fornecedor: 'TRILHA NORTE', status: 'SEM INFORMAÇÃO', acrescimo: '' },
 ];
-const h = (destino, fornecedor, solicitacao, situacao = '') =>
-  ({ destino, fornecedor, solicitacao, situacao, previsao: '', recebido: situacao === 'Recebido' ? 'Recebido' : 'Aguardando' });
+const h = (destino, fornecedor, situacao = '') =>
+  ({ destino, fornecedor, situacao, previsao: '', recebido: situacao === 'Recebido' ? 'Recebido' : 'Aguardando' });
 export const hospedagens = [
-  h('Cidade A', 'Pousada Brisa', 'Solicitado', 'Recebido'),
-  h('Cidade A', 'Hotel Farol', 'Solicitado'),
-  h('Cidade B', 'Pousada Coral', 'A confirmar'),
+  h('Cidade A', 'Pousada Brisa', 'Recebido'),
+  h('Cidade A', 'Hotel Farol'),
+  h('Cidade B', 'Pousada Coral'),
 ];
 export const principais = {
   hospedagens: [{ nome: 'Hotel Farol', prioridade: 1 }, { nome: 'Pousada Brisa', prioridade: 2 }, { nome: 'Vila Areal', prioridade: 1, semLinha: true }],

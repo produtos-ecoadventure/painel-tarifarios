@@ -41,7 +41,8 @@ Não há dependências nem etapa de build além de `scripts/gerar.js`. Mantenha 
 - **Budget** de um serviço só fecha com valor de no mínimo 3 fornecedores distintos em cada linha (faixa de pax). Em `A + B`, a cotação vale quando os dois têm valor, e conta como uma, de A.
 - As abas são cinco: Serviços, Hospedagens, Serviços mais pagos, Hospedagens mais pagas e Rota das Emoções.
 - **Mais pagos** é a lista da planilha de valores pagos em 2026. Os valores ficam fora do repositório; o que aparece é a prioridade: 1 para quem soma a primeira metade do total pago, 2 até 80%, 3 para o resto. "Faltam" é todo mundo que não está como Recebido, inclusive quem não tem linha no controle.
-- Na aba Hospedagens não existe a coluna "Tarifário recebido?": vale a situação (coluna I). A coluna Solicitação é ignorada ali: a equipe já pediu a todas.
+- Na aba Hospedagens não existe a coluna "Tarifário recebido?": vale a situação (coluna I).
+- A coluna Solicitação é ignorada nas duas abas: a equipe já pediu o tarifário a todos. Linha sem situação conta como "Aguardando".
 - Sakura e BRT ficam fora dos mais pagos, a pedido da equipe.
 - **Nunca ligue fornecedores por nome parecido sem a equipe confirmar.** Já houve seis casos de fornecedores diferentes, listados em `config/depara.js`.
 
