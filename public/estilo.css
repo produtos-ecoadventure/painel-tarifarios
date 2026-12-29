@@ -37,6 +37,7 @@ button:disabled { opacity: .6; cursor: progress; }
 .duas { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); align-items: start; }
 .recebido { --c: var(--recebido); } .andamento { --c: var(--andamento); } .sem-nf { --c: var(--sem-nf); } .fora { --c: var(--fora); }
 .legenda { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 12px; font-size: 13px; color: var(--suave); }
+.ponto { white-space: nowrap; }
 .legenda span::before, .ponto::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 7px; background: var(--c); }
 .grafico { position: relative; margin-top: 14px; }
 .barra { display: grid; grid-template-columns: minmax(0, 36%) minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 5px 0; }
@@ -55,6 +56,7 @@ th { position: sticky; top: 0; background: var(--papel); text-align: left; color
 th, td { padding: 8px 10px; vertical-align: top; }
 td { border-bottom: 1px solid var(--linha); }
 .n { text-align: right; }
+.junto { white-space: nowrap; }
 summary { cursor: pointer; font-weight: 550; }
 details .rolagem { margin-top: 14px; }
 @media print { .acoes, .filtros { display: none; } .rolagem { max-height: none; } }

@@ -46,8 +46,9 @@ function barras(caixa, itens) {
 function linhaDeTabela(celulas) {
   const tr = el('tr');
   for (const [texto, classe] of celulas) {
-    const td = el('td', classe === 'n' ? 'n' : '');
-    if (classe && classe !== 'n') td.append(el('span', `ponto ${classe}`, texto));
+    const simples = !classe || classe === 'n' || classe === 'junto';
+    const td = el('td', simples ? classe : '');
+    if (!simples) td.append(el('span', `ponto ${classe}`, texto));
     else td.textContent = texto;
     tr.append(td);
   }
@@ -65,7 +66,7 @@ function desenharLista() {
   $('quantos').textContent = lista.length;
   $('t-lista').replaceChildren(...lista.map((f) => linhaDeTabela([
     [f.posicao, 'n'], [f.fornecedor], [f.servicos, 'n'], [f.maisVendidos, 'n'], [f.recebido ? 'Sim' : 'Não'],
-    [f.situacao, CLASSE[f.grupo]], [f.notaFiscal], [f.previsao], [`${f.linhasComValor} de ${f.linhas}`], [f.observacoes], [f.conferir.join('; ')],
+    [f.situacao, CLASSE[f.grupo]], [f.notaFiscal], [f.previsao], [`${f.linhasComValor} de ${f.linhas}`, 'junto'], [f.observacoes], [f.conferir.join('; ')],
   ])));
   if (!lista.length) {
     const td = el('td', '', 'Nenhum fornecedor com esse filtro.');
