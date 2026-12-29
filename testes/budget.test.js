@@ -9,6 +9,8 @@ test('transfer só entra se for privativo e ligar duas das oito cidades', () => 
   assert.deepEqual(t('Transfer São Luís - Barreirinhas (vice-versa)'), ['Transfers privativos', 'São Luís', 'Barreirinhas']);
   assert.deepEqual(t('Transfer Barra Grande - Jericoacoara – com visita à Lagoa do Paraíso'), ['Transfers privativos', 'Barra Grande', 'Jericoacoara']);
   assert.deepEqual(t('TRANSFER BARRA GRANDE / PARNAIBA / BARRA GRANDE (BATE-VOLTA)'), ['Transfers privativos', 'Barra Grande', 'Parnaíba']);
+  assert.deepEqual(t('Transfer Barreirinhas - Barra Grande (vice-versa)'), ['Transfers privativos', 'Barreirinhas', 'Barra Grande']);
+  assert.deepEqual(t('Transfer Jericoacoara - Barreirinhas (via estrada)'), ['Transfers privativos', 'Jericoacoara', 'Barreirinhas']);
   assert.equal(t('Transfer São Luís - Barreirinhas (vice-versa)', 'COMP'), null);
   for (const fora of ['Transfer Jijoca de Jericoacoara - Barreirinhas', 'Transfer Litoral Leste - Atins', 'Transfer de chegada ou saída em Fortaleza', 'Transfer Parnaíba - Aeroporto de Cruz'])
     assert.equal(t(fora), null);
@@ -28,7 +30,7 @@ test('compartilhado e privativo do mesmo código são dois budgets', () => {
   const linha = (carater, ...cotacoes) => ({ codigo: 'OS-001', nome: 'City tour em Fortaleza', tipo: 'PASSE', carater, cotacoes });
   const r = calcular([linha('COMP', 'A R$ 1', 'B R$ 1', 'C R$ 1'), linha('PVT', 'A R$ 1', 'B', 'C')]);
   assert.deepEqual([r.total, r.hoje, r.comTodos], [2, 1, 2]);
-  assert.deepEqual(r.servicos.map((s) => [s.grupo, s.estado, s.valores]), [['Passeios privativos', 'citados', 1], ['Passeios compartilhados', 'fecha', 3]]);
+  assert.deepEqual(r.servicos.map((s) => [s.grupo, s.estado, s.valores.tem, s.valores.precisa]), [['Passeios privativos', 'citados', 1, 3], ['Passeios compartilhados', 'fecha', 3, 3]]);
   assert.deepEqual([r.cidades.at(-1).compartilhados.hoje, r.cidades.at(-1).privativos.hoje], [1, 0]);
 });
 
@@ -41,19 +43,31 @@ const calcular = (servicos, principais = []) => budgetDaRota({
 test('fecha só com 3 fornecedores distintos em todas as faixas', () => {
   const r = calcular([
     ...servico('OS-001', ['A R$ 1', 'B R$ 1', 'C R$ 1'], ['A R$ 1', 'B R$ 1', 'C']),
-    ...servico('OS-002', ['A R$ 1', 'A R$ 2', 'B R$ 1']),
     ...servico('OS-003', ['A R$ 1 | B R$ 1', 'C R$ 1']),
   ]);
   assert.equal(r.hoje, 1);
   assert.equal(r.comTodos, 2);
-  assert.deepEqual(r.servicos.filter((s) => s.estado === 'novo').map((s) => [s.codigo, s.novos]), [['OS-002', 1]]);
-  assert.deepEqual([r.faixas.total, r.faixas.hoje], [4, 2]);
+  assert.deepEqual([r.faixas.total, r.faixas.hoje], [3, 2]);
+});
+
+test('com menos de 3 na tabela, fecha quando todos mandarem; sem ninguém, não fecha', () => {
+  const r = calcular([
+    ...servico('OS-001', ['A R$ 1', 'A R$ 2', 'B R$ 1']),
+    ...servico('OS-002', ['A R$ 1', 'B']),
+    ...servico('OS-003', ['A R$ 1', 'B R$ 1', 'C R$ 1'], []),
+    // Com 3 ou mais na tabela, dois valores continuam não bastando.
+    ...servico('OS-004', ['A R$ 1', 'B R$ 1', 'C', 'D']),
+  ]);
+  const de = Object.fromEntries(r.servicos.map((s) => [s.codigo, [s.estado, s.valores.tem, s.valores.precisa, s.menosDoMinimo, s.semNinguem]]));
+  assert.deepEqual(de, { 'OS-001': ['fecha', 2, 2, true, 0], 'OS-002': ['citados', 1, 2, true, 0], 'OS-003': ['sem', 3, 3, false, 1], 'OS-004': ['citados', 2, 3, false, 0] });
+  assert.equal(r.semFornecedor, 1);
 });
 
 test('serviço composto só vale com o valor dos dois, e "a definir" não vale', () => {
-  const r = calcular([...servico('OS-001', ['A R$ 1', 'B R$ 1', 'C + X R$ 5']), ...servico('OS-002', ['A R$ 1', 'B R$ 1', 'C R$ 4 + GUIA ATÉ 03 PAX R$ (A DEFINIR)'])]);
+  const r = calcular([...servico('OS-001', ['A R$ 1', 'B R$ 1', 'C + X R$ 5']), ...servico('OS-002', ['C R$ 4 + GUIA ATÉ 03 PAX R$ (A DEFINIR)'])]);
   assert.equal(r.hoje, 0);
   assert.equal(r.comTodos, 1);
+  assert.equal(r.semFornecedor, 1);
 });
 
 test('a ordem começa por quem fecha mais serviços, com os principais primeiro', () => {

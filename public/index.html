@@ -175,13 +175,13 @@
     </div>
 
     <div id="emocoes" role="tabpanel" aria-labelledby="aba-emocoes" hidden>
-      <p class="manchete">Hoje, <span data-e="hoje">—</span> dos <span data-e="total">—</span> serviços da Rota das Emoções já podem fechar o budget. Outros <span data-e="precisamDeNovo">—</span> só fecham com fornecedor novo.</p>
-      <p class="apoio">Um serviço fecha quando todas as faixas de pax têm valor de pelo menos <span data-e="minimo">—</span> fornecedores diferentes. O compartilhado e o privativo do mesmo serviço contam separados.</p>
-      <div class="legenda"><span><i class="m recebido"></i>Já fecha</span><span><i class="m cheio"></i>Fecha se os mais pagos mandarem</span><span><i class="m falta"></i>Fecha se todos os citados mandarem</span><span><i class="m fora"></i>Precisa de fornecedor novo</span></div>
+      <p class="manchete">Hoje, <span data-e="hoje">—</span> dos <span data-e="total">—</span> serviços da Rota das Emoções já podem fechar o budget. Outros <span data-e="semFornecedor">—</span> têm alguma faixa de pax sem fornecedor na tabela.</p>
+      <p class="apoio">Um serviço fecha com valor de pelo menos <span data-e="minimo">—</span> fornecedores diferentes em cada faixa de pax. Quando a tabela tem menos de <span data-e="minimo">—</span>, basta que todos eles mandem. O compartilhado e o privativo do mesmo serviço contam separados.</p>
+      <div class="legenda"><span><i class="m recebido"></i>Já fecha</span><span><i class="m cheio"></i>Fecha se os mais pagos mandarem</span><span><i class="m falta"></i>Fecha se todos os citados mandarem</span><span><i class="m fora"></i>Sem fornecedor na tabela</span></div>
 
       <section class="bloco">
         <h2>Transfers privativos e passeios</h2>
-        <p class="apoio">Cada quadrado é um serviço. Os transfers são só os que ligam duas das oito cidades.</p>
+        <p class="apoio">Cada quadrado é um serviço. Entram todos os transfers entre duas das oito cidades, vizinhas ou não, como Barra Grande – Barreirinhas e Barreirinhas – Jericoacoara.</p>
         <ol class="trechos prioridades" id="e-grupos"></ol>
       </section>
 
@@ -195,7 +195,7 @@
         <h2>Serviço por serviço</h2>
         <p class="apoio">Primeiro os que estão mais perto de fechar. “Valores” mostra a faixa de pax mais atrasada.</p>
         <div class="filtros">
-          <label>Budget <select id="e-estado"><option value="">Todos</option><option value="aberto">Ainda não fecha</option><option value="fecha">Já fecha</option><option value="cobrar">Fecha se cobrar os citados</option><option value="novo">Precisa de fornecedor novo</option></select></label>
+          <label>Budget <select id="e-estado"><option value="">Todos</option><option value="aberto">Ainda não fecha</option><option value="fecha">Já fecha</option><option value="cobrar">Fecha se cobrar os citados</option><option value="menos">Tem menos de 3 fornecedores</option><option value="sem">Sem fornecedor na tabela</option></select></label>
           <label>Tipo <select id="e-grupo"><option value="">Todos</option><option>Transfers privativos</option><option>Passeios compartilhados</option><option>Passeios privativos</option></select></label>
           <label>Cidade <select id="e-cidade"><option value="">Todas</option></select></label>
           <label class="busca">Serviço <input id="e-texto" type="search"></label>

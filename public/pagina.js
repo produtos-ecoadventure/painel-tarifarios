@@ -187,10 +187,10 @@ function linhasDeOrdem(lista, inicio) {
     celula('n', 'Fecha', o.fecha), celula('n', 'Faixas', o.valores), celula('n', 'Total fechado', o.acumulado)));
 }
 
-// Um quadrado por serviço, do que já fecha ao que precisa de fornecedor novo.
+// Um quadrado por serviço, do que já fecha ao que não tem fornecedor.
 function pilhaDeBudget(t) {
   const pilha = el('div', 'pilha', ...repetir(t.hoje, 'recebido'), ...repetir(t.comPrincipais - t.hoje, 'cheio'),
-    ...repetir(t.comTodos - t.comPrincipais, 'falta'), ...repetir(t.precisamDeNovo, 'fora'));
+    ...repetir(t.comTodos - t.comPrincipais, 'falta'), ...repetir(t.semFornecedor, 'fora'));
   pilha.setAttribute('aria-hidden', 'true');
   return pilha;
 }
@@ -199,14 +199,14 @@ const BUDGET = {
   fecha: ['recebido', () => 'Já fecha'],
   principais: ['cheio', () => 'Fecha se os mais pagos mandarem'],
   citados: ['falta', () => 'Fecha se todos os citados mandarem'],
-  novo: ['fora', (s) => `Precisa de ${s.novos} ${s.novos === 1 ? 'fornecedor novo' : 'fornecedores novos'}`],
+  sem: ['fora', (s) => (s.semNinguem === s.faixas ? 'Sem fornecedor na tabela' : `Sem fornecedor em ${s.semNinguem} de ${s.faixas} faixas`)],
 };
 function desenharServicosDaRota() {
   const estado = $('e-estado').value;
   const grupo = $('e-grupo').value;
   const cidade = $('e-cidade').value;
   const busca = semAcento($('e-texto').value.trim());
-  const testes = { '': () => true, aberto: (s) => s.estado !== 'fecha', cobrar: (s) => ['principais', 'citados'].includes(s.estado) };
+  const testes = { '': () => true, aberto: (s) => s.estado !== 'fecha', menos: (s) => s.menosDoMinimo && s.estado !== 'sem', cobrar: (s) => ['principais', 'citados'].includes(s.estado) };
   const lista = painel.rota.servicos.filter((s) => (testes[estado] ?? ((x) => x.estado === estado))(s)
     && (!grupo || s.grupo === grupo) && (!cidade || s.cidades.includes(cidade)) && (!busca || semAcento(`${s.codigo} ${s.nome}`).includes(busca)));
   $('e-quantos').textContent = lista.length;
@@ -217,8 +217,8 @@ function desenharServicosDaRota() {
   $('e-lista').replaceChildren(...lista.slice(0, limite).map((s) => {
     const [classe, texto] = BUDGET[s.estado];
     return el('tr', '', celula('nome', '', s.nome, el('small', '', s.codigo)), celula('', '', s.grupo.replace(/^(\S+)s (\S+)s$/, '$1 $2')),
-      celula('', '', s.cidades.join(' – ')), celula('n', 'Valores', `${s.valores} de ${painel.rota.minimo}`), celula('n', 'Faixas prontas', `${s.prontas} de ${s.faixas}`),
-      celula('', '', el('span', 'sit', el('i', `m ${classe}`), texto(s))));
+      celula('', '', s.cidades.join(' – ')), celula('n', 'Valores', s.valores ? `${s.valores.tem} de ${s.valores.precisa}` : '—'), celula('n', 'Faixas prontas', `${s.prontas} de ${s.faixas}`),
+      celula('', '', el('span', 'sit', el('i', `m ${classe}`), el('span', '', texto(s), s.menosDoMinimo && s.estado !== 'sem' ? el('small', '', 'alguma faixa tem menos de 3 na tabela') : null))));
   }));
 }
 
