@@ -1,6 +1,7 @@
 // Lê as planilhas e monta o site pronto em site/. Com --demo, usa dados inventados.
 // O registro deste script é público no GitHub: escreva só totais, nunca nomes nem IDs.
-import { cp, mkdir, rm, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { abas } from '../config/planilhas.js';
 import { depara } from '../config/depara.js';
 import { correcoesNf } from '../config/correcoes-nf.js';
@@ -44,7 +45,11 @@ try {
   await rm('site', { recursive: true, force: true });
   await mkdir('site');
   await cp('public', 'site', { recursive: true });
-  await writeFile('site/dados.json', JSON.stringify({ demo, atualizadoEm: new Date().toISOString(), ...painel }));
+  // A versão muda quando a página muda. Sem isso, o navegador mostra a antiga por até 10 minutos.
+  const arquivos = await Promise.all((await readdir('public')).sort().map((a) => readFile(`public/${a}`)));
+  const versao = createHash('sha256').update(Buffer.concat(arquivos)).digest('hex').slice(0, 10);
+  await writeFile('site/index.html', (await readFile('public/index.html', 'utf8')).replaceAll('VERSAO', versao));
+  await writeFile('site/dados.json', JSON.stringify({ demo, versao, atualizadoEm: new Date().toISOString(), ...painel }));
   const { maiorPendente, ...totais } = painel.resumo;
   console.log('Site montado em site/.', totais);
   for (const [nome, { itens, ...n }] of Object.entries(painel.principais)) console.log(`Principais, ${nome}:`, n);

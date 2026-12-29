@@ -146,12 +146,26 @@ function avisar(texto) {
   $('aviso').hidden = !texto;
 }
 
+// Se saiu uma versão nova da página, busca a nova e recarrega, uma vez só por versão.
+async function trocarVersao(nova) {
+  const atual = document.querySelector('meta[name="versao"]')?.content;
+  if (!nova || nova === atual) return false;
+  try {
+    if (sessionStorage.getItem('versao') === nova) return false;
+    sessionStorage.setItem('versao', nova);
+  } catch { return false; }
+  await fetch(location.pathname, { cache: 'reload' });
+  location.reload();
+  return true;
+}
+
 async function carregar() {
   $('atualizar').disabled = true;
   try {
     const r = await fetch(`./dados.json?t=${Date.now()}`, { cache: 'no-store' });
     if (!r.ok) throw new Error();
     painel = await r.json();
+    if (await trocarVersao(painel.versao)) return;
     avisar('');
     desenhar();
   } catch {
