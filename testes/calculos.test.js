@@ -99,8 +99,8 @@ test('a lista de principais não tem nome repetido nem valor', () => {
 });
 test('hospedagens: a correção some quando a planilha muda', () => {
   const linha = (nome, solicitacao, situacao) => ['', 'Atins', nome, '', '', '', '', solicitacao, situacao];
-  const ler = (...linhas) => lerHospedagens([['Rota', 'Destino', 'Fornecedor'], ...linhas], abas.hospedagens, [{ nome: 'Vila', situacao: 'Recebido', valeEnquanto: '' }]);
-  assert.deepEqual(ler(linha('Vila', 'A confirmar', ''), linha('Outra', 'A confirmar', '')).map((h) => h.recebido), ['Recebido', 'Aguardando']);
+  const ler = (...linhas) => lerHospedagens([['Rota', 'Destino', 'Fornecedor'], ...linhas], abas.hospedagens);
+  assert.deepEqual(ler(linha('Vila', 'A confirmar', 'Recebido'), linha('Outra', 'A confirmar', '')).map((h) => h.recebido), ['Recebido', 'Aguardando']);
   assert.equal(ler(linha('Vila', 'Solicitado', 'Sem previsão'))[0].recebido, 'Aguardando');
 });
 test('quem está sem situação no controle conta como aguardando', () => {

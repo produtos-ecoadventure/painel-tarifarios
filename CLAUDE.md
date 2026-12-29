@@ -26,7 +26,6 @@ Não há dependências nem etapa de build além de `scripts/gerar.js`. Mantenha 
 - `config/depara.js`: nomes que mudam de uma planilha para a outra
 - `config/principais.js`: hospedagens e serviços das abas "mais pagos", só com nome e prioridade
 - `config/correcoes-nf.js`: notas fiscais confirmadas pela equipe e ainda erradas na planilha
-- `config/correcoes-hospedagens.js`: situações de hospedagem confirmadas pela equipe e ainda erradas na planilha
 - `exemplos/dados.js`: dados inventados do modo demo e dos testes
 - `.github/workflows/publicar.yml`: testes, horários e publicação
 
@@ -44,7 +43,7 @@ Não há dependências nem etapa de build além de `scripts/gerar.js`. Mantenha 
 - A aba **Rota das Emoções** só tem transfers privativos entre as oito cidades (São Luís, Santo Amaro, Barreirinhas, Atins, Parnaíba, Barra Grande, Jericoacoara, Fortaleza) e passeios compartilhados e privativos que saem delas. O caráter vem da coluna D da Serviços 2027. Compartilhado e privativo do mesmo código são dois budgets.
 - As abas são cinco: Serviços, Hospedagens, Serviços mais pagos, Hospedagens mais pagas e Rota das Emoções.
 - **Mais pagos** é a lista da planilha de valores pagos em 2026. Os valores ficam fora do repositório; o que aparece é a prioridade: 1 para quem soma a primeira metade do total pago, 2 até 80%, 3 para o resto. "Faltam" é todo mundo que não está como Recebido, inclusive quem não tem linha no controle.
-- Na aba Hospedagens não existe a coluna "Tarifário recebido?": vale a situação (coluna I).
+- Na aba Hospedagens não existe a coluna "Tarifário recebido?": vale a situação (coluna I), sem correção nenhuma por cima da planilha (pedido da equipe em 29/12/2026).
 - A coluna Solicitação é ignorada nas duas abas: a equipe já pediu o tarifário a todos. Linha sem situação conta como "Aguardando".
 - Sakura e BRT ficam fora dos mais pagos, a pedido da equipe.
 - **Nunca ligue fornecedores por nome parecido sem a equipe confirmar.** Já houve seis casos de fornecedores diferentes, listados em `config/depara.js`.
