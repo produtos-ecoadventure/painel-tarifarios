@@ -199,7 +199,7 @@ const BUDGET = {
   fecha: ['recebido', () => 'Já fecha'],
   principais: ['cheio', () => 'Fecha se os mais pagos mandarem'],
   citados: ['falta', () => 'Fecha se todos os citados mandarem'],
-  sem: ['fora', (s) => (s.semNinguem === s.faixas ? 'Sem fornecedor na tabela' : `Sem fornecedor em ${s.semNinguem} de ${s.faixas} faixas`)],
+  sem: ['fora', (s) => (s.semNinguem === s.faixas ? 'Sem fornecedor' : `Sem fornecedor em ${s.semNinguem} de ${s.faixas} faixas`)],
 };
 function desenharServicosDaRota() {
   const estado = $('e-estado').value;

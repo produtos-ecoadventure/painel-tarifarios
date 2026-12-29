@@ -38,8 +38,8 @@
     <p id="aviso" class="aviso" role="alert" hidden></p>
 
     <div id="servicos" role="tabpanel" aria-labelledby="aba-servicos">
-      <p class="manchete"><span data-c="planilha.recebidos">—</span> dos <span data-c="planilha.total">—</span> fornecedores da planilha de solicitação já mandaram o tarifário. Entre os 10 que atendem mais serviços, <span data-r="top10Faltam">—</span> ainda não mandaram.</p>
-      <p class="apoio">Na Tabela de Prioritários são <span data-r="fornecedoresTotal">—</span> fornecedores, e <span data-r="fornecedoresRecebidos">—</span> já mandaram. Com eles, <span data-r="servicosCobertos">—</span> dos <span data-r="servicosTotal">—</span> serviços têm pelo menos um tarifário.</p>
+      <p class="manchete"><span data-r="controleRecebidos">—</span> dos <span data-r="controleTotal">—</span> fornecedores da planilha de solicitação já mandaram o tarifário. Entre os 10 que atendem mais serviços, <span data-r="top10Faltam">—</span> ainda não mandaram.</p>
+      <p class="apoio">Quem não emite nota fiscal fica fora desta página. Na Tabela de Prioritários são <span data-r="fornecedoresTotal">—</span> fornecedores, e <span data-r="fornecedoresRecebidos">—</span> já mandaram. Com eles, <span data-r="servicosCobertos">—</span> dos <span data-r="servicosTotal">—</span> serviços têm pelo menos um tarifário.</p>
       <details class="conta">
         <summary>Por que a planilha e a tabela têm totais diferentes</summary>
         <table class="lista simples">
@@ -47,10 +47,11 @@
           <tbody>
             <tr class="soma"><td>Planilha de solicitação, aba Receptivos</td><td class="n" data-c="planilha.recebidos">—</td><td class="n" data-c="planilha.total">—</td></tr>
             <tr><td>“Recebido” na coluna H, mas não na coluna I</td><td class="n" data-c="colunasDiferentes.recebidos">—</td><td class="n" data-c="colunasDiferentes.total">—</td></tr>
+            <tr><td>Linhas de quem não emite nota fiscal</td><td class="n" data-c="naoEmitem.recebidos">—</td><td class="n" data-c="naoEmitem.total">—</td></tr>
             <tr><td>Linhas de quem não atende nenhum serviço da tabela</td><td class="n" data-c="semServico.recebidos">—</td><td class="n" data-c="semServico.total">—</td></tr>
             <tr><td>Linhas repetidas do mesmo fornecedor</td><td class="n" data-c="repetidas.recebidos">—</td><td class="n" data-c="repetidas.total">—</td></tr>
             <tr><td>Fornecedores da tabela sem linha na planilha</td><td class="n" data-c="semLinha.recebidos">—</td><td class="n" data-c="semLinha.total">—</td></tr>
-            <tr class="soma"><td>Fornecedores da Tabela de Prioritários</td><td class="n" data-c="tabela.recebidos">—</td><td class="n" data-c="tabela.total">—</td></tr>
+            <tr class="soma"><td>Fornecedores da Tabela de Prioritários, sem quem não emite nota</td><td class="n" data-c="tabela.recebidos">—</td><td class="n" data-c="tabela.total">—</td></tr>
           </tbody>
         </table>
       </details>
@@ -67,10 +68,10 @@
         <div class="filtros">
           <label>Situação
             <select id="f-situacao">
-              <option value="falta">Falta enviar</option><option value="">Todas</option><option value="Recebido">Recebido</option><option value="Não emite NF">Não emite NF</option><option value="Fora do controle">Fora do controle</option><option value="!">Com algo a conferir</option>
+              <option value="falta">Falta enviar</option><option value="">Todas</option><option value="Recebido">Recebido</option><option value="Fora do controle">Fora do controle</option><option value="!">Com algo a conferir</option>
             </select></label>
           <label>Nota fiscal
-            <select id="f-nf"><option value="">Todas</option><option>Emite</option><option>Emite com acréscimo</option><option>Não emite</option><option value="?">Sem definição</option></select></label>
+            <select id="f-nf"><option value="">Todas</option><option>Emite</option><option>Emite com acréscimo</option><option value="?">Sem definição</option></select></label>
           <label class="busca">Fornecedor <input id="f-texto" type="search"></label>
           <output class="total"><span id="quantos">—</span> fornecedores</output>
         </div>
@@ -175,9 +176,9 @@
     </div>
 
     <div id="emocoes" role="tabpanel" aria-labelledby="aba-emocoes" hidden>
-      <p class="manchete">Hoje, <span data-e="hoje">—</span> dos <span data-e="total">—</span> serviços da Rota das Emoções já podem fechar o budget. Outros <span data-e="semFornecedor">—</span> têm alguma faixa de pax sem fornecedor na tabela.</p>
+      <p class="manchete">Hoje, <span data-e="hoje">—</span> dos <span data-e="total">—</span> serviços da Rota das Emoções já podem fechar o budget. Outros <span data-e="semFornecedor">—</span> têm alguma faixa de pax sem nenhum fornecedor.</p>
       <p class="apoio">Um serviço fecha com valor de pelo menos <span data-e="minimo">—</span> fornecedores diferentes em cada faixa de pax. Quando a tabela tem menos de <span data-e="minimo">—</span>, basta que todos eles mandem. O compartilhado e o privativo do mesmo serviço contam separados.</p>
-      <div class="legenda"><span><i class="m recebido"></i>Já fecha</span><span><i class="m cheio"></i>Fecha se os mais pagos mandarem</span><span><i class="m falta"></i>Fecha se todos os citados mandarem</span><span><i class="m fora"></i>Sem fornecedor na tabela</span></div>
+      <div class="legenda"><span><i class="m recebido"></i>Já fecha</span><span><i class="m cheio"></i>Fecha se os mais pagos mandarem</span><span><i class="m falta"></i>Fecha se todos os citados mandarem</span><span><i class="m fora"></i>Sem fornecedor</span></div>
 
       <section class="bloco">
         <h2>Transfers privativos e passeios</h2>
@@ -195,7 +196,7 @@
         <h2>Serviço por serviço</h2>
         <p class="apoio">Primeiro os que estão mais perto de fechar. “Valores” mostra a faixa de pax mais atrasada.</p>
         <div class="filtros">
-          <label>Budget <select id="e-estado"><option value="">Todos</option><option value="aberto">Ainda não fecha</option><option value="fecha">Já fecha</option><option value="cobrar">Fecha se cobrar os citados</option><option value="menos">Tem menos de 3 fornecedores</option><option value="sem">Sem fornecedor na tabela</option></select></label>
+          <label>Budget <select id="e-estado"><option value="">Todos</option><option value="aberto">Ainda não fecha</option><option value="fecha">Já fecha</option><option value="cobrar">Fecha se cobrar os citados</option><option value="menos">Tem menos de 3 fornecedores</option><option value="sem">Sem fornecedor</option></select></label>
           <label>Tipo <select id="e-grupo"><option value="">Todos</option><option>Transfers privativos</option><option>Passeios compartilhados</option><option>Passeios privativos</option></select></label>
           <label>Cidade <select id="e-cidade"><option value="">Todas</option></select></label>
           <label class="busca">Serviço <input id="e-texto" type="search"></label>
@@ -226,7 +227,7 @@
           <tbody id="e-depois"></tbody>
         </table>
       </section>
-      <p class="apoio nota-final">Ficam de fora os transfers compartilhados, os de chegada e saída, os que vão a outros lugares (como Jijoca, Preá, Camocim, Caburé e Litoral Leste), os passeios que saem de outras cidades, os mistos e os adicionais.</p>
+      <p class="apoio nota-final">O preço de quem não emite nota fiscal não conta aqui. Ficam de fora os transfers compartilhados, os de chegada e saída, os que vão a outros lugares (como Jijoca, Preá, Camocim, Caburé e Litoral Leste), os passeios que saem de outras cidades, os mistos e os adicionais.</p>
     </div>
   </main>
 </body>

@@ -38,6 +38,7 @@ Não há dependências nem etapa de build além de `scripts/gerar.js`. Mantenha 
 - Com mais de uma linha do mesmo fornecedor no controle, vale a mais avançada.
 - A aba Serviços abre com o total da planilha (linhas, e "Recebido" na coluna I, como a fórmula do topo dela). `conciliar` mostra a conta até o total de fornecedores da tabela.
 - **Nota fiscal** vem da aba Fornecedores. Se ela não informa, vale o "Não emite NF" da coluna I. Se as duas se contradizem, o painel usa a aba Fornecedores e avisa em "A conferir".
+- **Quem não emite nota fiscal fica fora de todas as abas** e da conta do budget, inclusive quando é metade de um `A + B` (pedido da equipe em 29/12/2026). Quem está sem informação, sem cadastro ou aguardando resposta continua. `quemNaoEmite` em `lib/calculos.js` decide.
 - "Linhas com valor" só conta preço ao lado do nome. `R$ (A DEFINIR)` não é preço.
 - **Budget** de um serviço só fecha com valor de no mínimo 3 fornecedores distintos em cada linha (faixa de pax). Em `A + B`, a cotação vale quando os dois têm valor, e conta como uma, de A. Se a tabela tem menos de 3 fornecedores na linha, a linha fecha quando todos eles mandarem (decisão da equipe em 29/12/2026). Linha sem fornecedor nenhum não fecha.
 - A aba **Rota das Emoções** só tem transfers privativos entre as oito cidades (São Luís, Santo Amaro, Barreirinhas, Atins, Parnaíba, Barra Grande, Jericoacoara, Fortaleza) e passeios compartilhados e privativos que saem delas. O caráter vem da coluna D da Serviços 2027. Compartilhado e privativo do mesmo código são dois budgets.

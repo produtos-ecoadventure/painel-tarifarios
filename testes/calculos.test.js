@@ -1,13 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as exemplo from '../exemplos/dados.js';
-import { montarPainel, porParada, separarFornecedores } from '../lib/calculos.js';
+import { chave, montarPainel, porParada, separarFornecedores } from '../lib/calculos.js';
 import { lerCsv, lerServicos, lerControle, lerHospedagens } from '../lib/leitura.js';
 import { abas } from '../config/planilhas.js';
 import { depara } from '../config/depara.js';
 import * as principais from '../config/principais.js';
 
-const p = montarPainel(exemplo);
+// Os testes das regras usam todo mundo; o corte de quem não emite nota tem o seu próprio teste.
+const p = montarPainel({ ...exemplo, incluirQuemNaoEmite: true });
 const f = (nome) => p.fornecedores.find((x) => x.fornecedor === nome);
 
 test('separa serviços compostos sem quebrar o que está entre parênteses', () => {
@@ -40,7 +41,7 @@ test('nota fiscal: acréscimo, correção confirmada, contradição e falta de i
 });
 test('a correção de nota fiscal some quando a planilha muda', () => {
   const notaFiscal = exemplo.notaFiscal.map((n) => (n.fornecedor === 'VAN DO CAIS' ? { ...n, status: 'EMITE' } : n));
-  const novo = montarPainel({ ...exemplo, notaFiscal });
+  const novo = montarPainel({ ...exemplo, notaFiscal, incluirQuemNaoEmite: true });
   assert.equal(novo.fornecedores.find((x) => x.fornecedor === 'VAN DO CAIS').notaFiscal, 'Emite');
 });
 test('resumo e listas', () => {
@@ -116,4 +117,17 @@ test('a conta entre a planilha e a tabela fecha nas duas colunas', () => {
 test('de-para sem ligação repetida', () => {
   const vistos = depara.map((d) => d.controle);
   assert.equal(new Set(vistos).size, vistos.length);
+});
+
+test('quem não emite nota fiscal some de todas as abas, e a conta continua fechando', () => {
+  const { naoEmitem, ...n } = montarPainel(exemplo);
+  const nomes = n.fornecedores.map((f) => f.fornecedor);
+  for (const fora of ['VAN DO CAIS', 'TRILHA NORTE']) assert.ok(!nomes.includes(fora));
+  // Buggy Sol: o controle diz que não emite, mas a aba Fornecedores diz que emite. Fica.
+  assert.ok(nomes.includes('BUGGY SOL'));
+  assert.ok(naoEmitem.has(chave('Van do Cais')) && naoEmitem.has(chave('TRILHA NORTE')));
+  assert.doesNotMatch(JSON.stringify(n), /Van do Cais|Trilha Norte/i);
+  const { tabela, ...parcelas } = n.conciliacao;
+  for (const campo of ['total', 'recebidos']) assert.equal(Object.values(parcelas).reduce((s, x) => s + x[campo], 0), tabela[campo]);
+  assert.ok(n.fornecedores.every((f) => f.situacao !== 'Não emite NF' && f.notaFiscal !== 'Não emite'));
 });

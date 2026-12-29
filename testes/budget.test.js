@@ -76,3 +76,11 @@ test('a ordem começa por quem fecha mais serviços, com os principais primeiro'
   assert.deepEqual(r.depois.map((o) => [o.fornecedor, o.fecha, o.acumulado]), [['E', 2, 3]]);
   assert.deepEqual([r.comPrincipais, r.comTodos], [1, 3]);
 });
+
+test('preço de quem não emite nota fiscal não conta, nem como metade de um serviço', () => {
+  const r = budgetDaRota({
+    servicos: [...servico('OS-001', ['A R$ 1', 'B R$ 1', 'C R$ 1', 'D']), ...servico('OS-002', ['A R$ 1 + C R$ 1'])],
+    fornecedores: [], depara: [], principais: { servicos: [] }, naoEmitem: new Set(['C']),
+  });
+  assert.deepEqual(r.servicos.map((s) => [s.codigo, s.estado]), [['OS-001', 'citados'], ['OS-002', 'sem']]);
+});

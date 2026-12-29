@@ -44,8 +44,8 @@ async function dadosReais() {
 const demo = process.argv.includes('--demo');
 try {
   const dados = demo ? await import('../exemplos/dados.js') : await dadosReais();
-  const painel = montarPainel(dados);
-  painel.rota = budgetDaRota({ ...dados, fornecedores: painel.fornecedores });
+  const { naoEmitem, ...painel } = montarPainel(dados);
+  painel.rota = budgetDaRota({ ...dados, fornecedores: painel.fornecedores, naoEmitem });
   await rm('site', { recursive: true, force: true });
   await mkdir('site');
   await cp('public', 'site', { recursive: true });
