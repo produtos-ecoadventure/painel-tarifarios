@@ -46,7 +46,7 @@ Não há dependências nem etapa de build além de `scripts/gerar.js`. Mantenha 
 - **Mais pagos** é a lista da planilha de valores pagos em 2026. Os valores ficam fora do repositório; o que aparece é a prioridade: 1 para quem soma a primeira metade do total pago, 2 até 80%, 3 para o resto. "Faltam" é todo mundo que não está como Recebido, inclusive quem não tem linha no controle.
 - Na aba Hospedagens não existe a coluna "Tarifário recebido?": vale a situação (coluna I), sem correção nenhuma por cima da planilha (pedido da equipe em 29/12/2026).
 - A coluna Solicitação é ignorada nas duas abas: a equipe já pediu o tarifário a todos. Linha sem situação conta como "Aguardando".
-- Sakura e BRT ficam fora dos mais pagos, a pedido da equipe.
+- Sakura, BRT e Vila Camurim ficam fora dos mais pagos, a pedido da equipe.
 - **Nunca ligue fornecedores por nome parecido sem a equipe confirmar.** Já houve seis casos de fornecedores diferentes, listados em `config/depara.js`.
 
 ## Visual

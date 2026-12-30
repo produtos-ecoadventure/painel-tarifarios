@@ -1,4 +1,4 @@
-// Sakura e BRT ficaram de fora a pedido da equipe.
+// Sakura, BRT e Vila Camurim ficaram de fora a pedido da equipe.
 // Principais fornecedores de 2026, escolhidos pela equipe.
 // A página é pública: não escreva aqui valores pagos, e mantenha a ordem alfabética.
 // "nome" precisa ser igual ao da planilha Solicitação de tarifários 2027 (abas Hospedagens e Receptivos).
@@ -55,7 +55,6 @@ export const hospedagens = [
   { nome: "Titas", prioridade: 3 },
   { nome: "Veleiros Mar Hotel", prioridade: 2 },
   { nome: "Vila Aty Lodge", prioridade: 3 },
-  { nome: "Vila Camurim", prioridade: 3 },
   { nome: "Vila Capininga", prioridade: 1 },
   { nome: "Vila de Pescador", prioridade: 3 },
   { nome: "Vila Jurará", prioridade: 3 },
