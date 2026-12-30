@@ -15,6 +15,10 @@ test('separa serviços compostos sem quebrar o que está entre parênteses', () 
   assert.deepEqual(separarFornecedores('A R$ 1.260 + B R$ 160 (IDA + VOLTA) | C').map((x) => x.nome), ['A', 'B', 'C']);
   assert.deepEqual(separarFornecedores('A R$ 945+ B').map((x) => x.nome), ['A', 'B']);
 });
+test('observação na célula não vira fornecedor, e a variação do nome é a mesma pessoa', () => {
+  const lidos = separarFornecedores('CÁSSIO MEDEIROS R$ 1 (Meio período)\n  Valor de um quadriciclo *Não incluso o do guia, precisa ser pago pelo cliente*');
+  assert.deepEqual(lidos, [{ nome: 'CÁSSIO MEDEIROS (QUADRI SANTO AMARO)', temValor: true }]);
+});
 test('valor a definir e custo de guia não contam', () => {
   assert.deepEqual(separarFornecedores('A R$ (A DEFINIR) + GUIA ATÉ 03 PAX R$ 50 = R$ 90'), [{ nome: 'A', temValor: false }]);
 });
@@ -97,7 +101,7 @@ test('a lista de principais não tem nome repetido nem valor', () => {
     for (const i of lista) assert.ok([1, 2, 3].includes(i.prioridade), i.nome);
   }
 });
-test('hospedagens: a correção some quando a planilha muda', () => {
+test('hospedagens: só conta como recebida a que a planilha diz "Recebido"', () => {
   const linha = (nome, solicitacao, situacao) => ['', 'Atins', nome, '', '', '', '', solicitacao, situacao];
   const ler = (...linhas) => lerHospedagens([['Rota', 'Destino', 'Fornecedor'], ...linhas], abas.hospedagens);
   assert.deepEqual(ler(linha('Vila', 'A confirmar', 'Recebido'), linha('Outra', 'A confirmar', '')).map((h) => h.recebido), ['Recebido', 'Aguardando']);

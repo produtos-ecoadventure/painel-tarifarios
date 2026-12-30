@@ -146,3 +146,7 @@ export const depara = [
   { controle: "Francisco Tutóia", tabela: "FRANCISCO TUTÓIA" },
   { controle: "Janaina (Guia)", tabela: "GUIA JANAÍNA (MARIA JANAINA)" },
 ];
+
+// Mesmo fornecedor escrito de outro jeito dentro da própria Tabela de Prioritários.
+// Só entra aqui a variação que a equipe registrou na coluna B da aba Fornecedores. Chave: maiúsculas, sem acento.
+export const apelidos = new Map([['CASSIO MEDEIROS', 'CÁSSIO MEDEIROS (QUADRI SANTO AMARO)']]);
