@@ -16,7 +16,7 @@ Mostra quais fornecedores já mandaram o tarifário 2027, quais têm mais servi�
 
 ## Atualizar fora de hora
 
-Em **Actions > Publicar painel > Run workflow**. O botão "Atualizar" da página só busca a última versão publicada; ele não lê as planilhas.
+Em **Actions > Publicar painel > Run workflow**. O botão "Recarregar" da página só busca a última versão publicada; ele não lê as planilhas.
 
 ## Se parar de atualizar
 

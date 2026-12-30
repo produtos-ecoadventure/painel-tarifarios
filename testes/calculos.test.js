@@ -30,7 +30,7 @@ test('conta cada serviço uma vez e junta grafias com e sem acento', () => {
 });
 test('com linhas repetidas no controle, vale a mais avançada', () => {
   assert.equal(f('TÁXI AURORA').recebido, true);
-  assert.deepEqual(f('TÁXI AURORA').conferir, ['Aparece 2 vezes no controle']);
+  assert.deepEqual(f('TÁXI AURORA').conferir, ['Aparece 2 vezes na planilha de solicitação']);
 });
 test('fornecedor sem linha no controle fica fora do controle', () => {
   assert.equal(f('QUADRI DUNA').grupo, 'Fora do controle');
@@ -40,7 +40,7 @@ test('nota fiscal: acréscimo, correção confirmada, contradição e falta de i
   assert.equal(f('TÁXI AURORA').notaFiscal, 'Emite com acréscimo (10%)');
   assert.equal(f('VAN DO CAIS').notaFiscal, 'Não emite');
   assert.equal(f('BUGGY SOL').grupo, 'Ainda não enviou');
-  assert.ok(f('BUGGY SOL').conferir.includes('O controle diz “Não emite NF”, mas o fornecedor emite'));
+  assert.ok(f('BUGGY SOL').conferir.includes('A planilha de solicitação diz “Não emite NF”, mas o fornecedor emite'));
   assert.equal(f('TRILHA NORTE').notaFiscal, 'Não emite');
 });
 test('a correção de nota fiscal some quando a planilha muda', () => {
@@ -89,7 +89,7 @@ test('principais de serviços usam a situação já cruzada com a nota fiscal', 
 test('paradas seguem a ordem da rota e somam todas as linhas', () => {
   const linha = (nome, destino, recebido) => ({ nome, destino, recebido, situacao: '', grupo: recebido ? 'Recebido' : 'Ainda não enviou' });
   const paradas = porParada([linha('A', 'Teresina', false), linha('B', 'Parnaíba', true), linha('C', 'São Luís', false), linha('D', 'Parnaíba', false), linha('E', 'Tutóia (MA)', false), linha('F', '', false)]);
-  assert.deepEqual(paradas.map((x) => x.nome), ['São Luís', 'Tutóia', 'Parnaíba', 'Teresina', 'Sem linha no controle']);
+  assert.deepEqual(paradas.map((x) => x.nome), ['São Luís', 'Tutóia', 'Parnaíba', 'Teresina', 'Sem linha na planilha']);
   assert.deepEqual(paradas[2].fornecedores.map((x) => x.nome), ['D', 'B']);
   assert.equal(p.paradas.reduce((n, x) => n + x.total, 0), p.resumo.controleTotal);
   assert.equal(p.paradas.reduce((n, x) => n + x.recebidos, 0), p.resumo.controleRecebidos);

@@ -22,7 +22,7 @@
       </div>
       <div class="leitura">
         <span id="atualizado" role="status"></span>
-        <button id="atualizar" type="button">Atualizar</button>
+        <button id="atualizar" type="button" title="Busca a última versão publicada">Recarregar</button>
       </div>
       <nav class="abas" role="tablist" aria-label="Partes do painel">
         <button type="button" role="tab" id="aba-servicos" aria-controls="servicos" aria-selected="true">Serviços</button>
@@ -68,14 +68,14 @@
         <div class="filtros">
           <label>Situação
             <select id="f-situacao">
-              <option value="falta">Falta enviar</option><option value="">Todas</option><option value="Recebido">Recebido</option><option value="Fora do controle">Fora do controle</option><option value="!">Com algo a conferir</option>
+              <option value="falta">Falta enviar</option><option value="">Todas</option><option value="Recebido">Recebido</option><option value="Fora do controle">Sem linha na planilha</option><option value="!">Com algo a conferir</option>
             </select></label>
           <label>Nota fiscal
             <select id="f-nf"><option value="">Todas</option><option>Emite</option><option>Emite com acréscimo</option><option value="?">Sem definição</option></select></label>
           <label class="busca">Fornecedor <input id="f-texto" type="search"></label>
           <output class="total"><span id="quantos">—</span> fornecedores</output>
         </div>
-        <table class="lista">
+        <table class="lista geral">
           <thead><tr><th>Fornecedor</th><th>Serviços</th><th class="n">Mais Vendidos</th><th>Situação</th><th>Nota fiscal</th><th class="n">Linhas com preço</th><th>A conferir</th></tr></thead>
           <tbody id="t-lista"></tbody>
         </table>
@@ -84,14 +84,14 @@
 
       <section class="bloco">
         <details>
-          <summary><span data-r="controleSemServico">—</span> fornecedores estão no controle, mas sem serviço na tabela</summary>
+          <summary><span data-r="controleSemServico">—</span> fornecedores estão na planilha de solicitação, mas sem serviço na Tabela de Prioritários</summary>
           <table class="lista simples"><thead><tr><th>Fornecedor</th><th>Destino</th><th>Situação</th></tr></thead><tbody id="t-sem"></tbody></table>
         </details>
       </section>
     </div>
 
     <div id="hospedagens" role="tabpanel" aria-labelledby="aba-hospedagens" hidden>
-      <p class="manchete"><span data-h="recebidos">—</span> das <span data-h="total">—</span> hospedagens já mandaram o tarifário. Faltam <span data-h="faltam">—</span>, entre elas <span data-h="maisPagasQueFaltam">—</span> das mais pagas em 2026, de prioridade 1.</p>
+      <p class="manchete"><span data-h="recebidos">—</span> das <span data-h="total">—</span> hospedagens já mandaram o tarifário. Faltam <span data-h="faltam">—</span>. Entre as de prioridade 1, as mais pagas em 2026, <span data-falta="hospedagens.maisPagasQueFaltam">—</span>.</p>
       <p class="apoio">Todas as hospedagens da aba Hospedagens da planilha de solicitação.</p>
       <section class="bloco">
         <h2>Onde falta, pela rota</h2>
@@ -116,7 +116,7 @@
     </div>
 
     <div id="servicos-pagos" role="tabpanel" aria-labelledby="aba-servicos-pagos" hidden>
-      <p class="manchete">Faltam <span data-p="servicos.faltam">—</span> dos <span data-p="servicos.total">—</span> fornecedores de serviço mais pagos em 2026. Na prioridade 1, faltam <span data-p="servicos.prioridades.0.faltam">—</span> de <span data-p="servicos.prioridades.0.total">—</span>.</p>
+      <p class="manchete">Faltam <span data-p="servicos.faltam">—</span> dos <span data-p="servicos.total">—</span> fornecedores de serviço mais pagos em 2026. Na prioridade 1, <span data-falta="principais.servicos.prioridades.0.faltam">—</span> de <span data-p="servicos.prioridades.0.total">—</span>.</p>
       <p class="apoio">A prioridade vem da planilha de valores pagos em 2026: 1 é quem mais pesou no ano. <span data-p="servicos.foraDoControle">—</span> ainda não têm linha na planilha de solicitação.</p>
       <section class="bloco">
         <h2>Por prioridade</h2>
@@ -132,7 +132,7 @@
         <h2>Quem cobrar primeiro</h2>
         <p class="apoio">Pela prioridade e, dentro dela, em ordem alfabética.</p>
         <div class="filtros">
-          <label>Situação <select id="sp-envio"><option value="falta">Falta enviar</option><option value="">Todas</option><option value="ok">Recebido</option><option value="fora">Fora do controle</option></select></label>
+          <label>Situação <select id="sp-envio"><option value="falta">Falta enviar</option><option value="">Todas</option><option value="ok">Recebido</option><option value="fora">Sem linha na planilha</option></select></label>
           <label>Destino <select id="sp-destino"></select></label>
           <label class="busca">Fornecedor <input id="sp-texto" type="search"></label>
           <output class="total"><span id="sp-quantos">—</span> fornecedores</output>
@@ -146,7 +146,7 @@
     </div>
 
     <div id="hospedagens-pagas" role="tabpanel" aria-labelledby="aba-hospedagens-pagas" hidden>
-      <p class="manchete">Faltam <span data-p="hospedagens.faltam">—</span> das <span data-p="hospedagens.total">—</span> hospedagens mais pagas em 2026. Na prioridade 1, faltam <span data-p="hospedagens.prioridades.0.faltam">—</span> de <span data-p="hospedagens.prioridades.0.total">—</span>.</p>
+      <p class="manchete">Faltam <span data-p="hospedagens.faltam">—</span> das <span data-p="hospedagens.total">—</span> hospedagens mais pagas em 2026. Na prioridade 1, <span data-falta="principais.hospedagens.prioridades.0.faltam">—</span> de <span data-p="hospedagens.prioridades.0.total">—</span>.</p>
       <p class="apoio">A prioridade vem da planilha de valores pagos em 2026: 1 é quem mais pesou no ano. <span data-p="hospedagens.foraDoControle">—</span> ainda não têm linha na planilha de solicitação.</p>
       <section class="bloco">
         <h2>Por prioridade</h2>
@@ -162,7 +162,7 @@
         <h2>Quem cobrar primeiro</h2>
         <p class="apoio">Pela prioridade e, dentro dela, em ordem alfabética.</p>
         <div class="filtros">
-          <label>Situação <select id="hp-envio"><option value="falta">Falta enviar</option><option value="">Todas</option><option value="ok">Recebido</option><option value="fora">Fora do controle</option></select></label>
+          <label>Situação <select id="hp-envio"><option value="falta">Falta enviar</option><option value="">Todas</option><option value="ok">Recebido</option><option value="fora">Sem linha na planilha</option></select></label>
           <label>Destino <select id="hp-destino"></select></label>
           <label class="busca">Hospedagem <input id="hp-texto" type="search"></label>
           <output class="total"><span id="hp-quantos">—</span> hospedagens</output>
@@ -180,7 +180,7 @@
       <p class="apoio">Um serviço fecha com valor de pelo menos <span data-e="minimo">—</span> fornecedores diferentes em cada faixa de pax. Quando a tabela tem menos de <span data-e="minimo">—</span>, basta que todos eles mandem. O compartilhado e o privativo do mesmo serviço contam separados.</p>
       <div class="legenda"><span><i class="m recebido"></i>Já fecha</span><span><i class="m cheio"></i>Fecha se os mais pagos mandarem</span><span><i class="m falta"></i>Fecha se todos os citados mandarem</span><span><i class="m fora"></i>Sem fornecedor</span></div>
 
-      <p class="apoio">“Sem fornecedor” quer dizer que, em alguma faixa de pax, a tabela não tem nenhum nome que possa ser cotado: a célula está vazia ou só tem quem não emite nota fiscal. Cobrar não resolve; é preciso incluir alguém.</p>
+      <p class="apoio">“Sem fornecedor”: em alguma faixa de pax, a tabela não tem ninguém para cotar, ou só tem quem não emite nota fiscal. Cobrar não resolve; é preciso incluir alguém.</p>
 
       <section class="bloco">
         <h2>Transfers privativos e passeios</h2>

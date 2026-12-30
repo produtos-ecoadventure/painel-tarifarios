@@ -16,6 +16,7 @@ Não há dependências nem etapa de build além de `scripts/gerar.js`. Mantenha 
 ## Onde fica cada coisa
 
 - `lib/calculos.js`: todas as regras, em funções puras. Mudou regra, mude aqui e em `testes/calculos.test.js`
+- `lib/apresentacao.js`: arruma nomes em maiúsculas e datas, depois de todas as contas
 - `lib/budget.js`: conta da aba "Rota das Emoções" (quantos serviços fecham budget e em que ordem cobrar)
 - `config/cidades.js`: as oito cidades da aba "Rota das Emoções", como reconhecer cada uma no nome do serviço e o mínimo de valores
 - `config/rota.js`: ordem dos destinos no desenho da rota
@@ -52,6 +53,7 @@ Não há dependências nem etapa de build além de `scripts/gerar.js`. Mantenha 
 
 - Cores só do manual da marca: verde `#53af02` e azul-marinho `#2a3767`, mais tons do marinho. Nada de vermelho, amarelo ou degradê.
 - O estado se lê pela forma: cheio (recebido), vazio (falta), riscado (não emite NF), cinza (sem linha no controle).
+- Na página, diga "planilha de solicitação", nunca "controle", que é só o nome no código.
 - A rota é o eixo da página. Sem cartões, sombras nem cantos arredondados. Fonte Overpass, guardada em `public/`.
 
 ## O repositório e a página são públicos

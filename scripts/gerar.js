@@ -7,6 +7,7 @@ import { depara } from '../config/depara.js';
 import { correcoesNf } from '../config/correcoes-nf.js';
 import * as principais from '../config/principais.js';
 import { lerCsv, lerServicos, lerControle, lerHospedagens, lerNotaFiscal } from '../lib/leitura.js';
+import { arrumarTextos } from '../lib/apresentacao.js';
 import { montarPainel } from '../lib/calculos.js';
 import { budgetDaRota } from '../lib/budget.js';
 
@@ -52,7 +53,7 @@ try {
   const arquivos = await Promise.all((await readdir('public')).sort().map((a) => readFile(`public/${a}`)));
   const versao = createHash('sha256').update(Buffer.concat(arquivos)).digest('hex').slice(0, 10);
   await writeFile('site/index.html', (await readFile('public/index.html', 'utf8')).replaceAll('VERSAO', versao));
-  await writeFile('site/dados.json', JSON.stringify({ demo, versao, atualizadoEm: new Date().toISOString(), ...painel }));
+  await writeFile('site/dados.json', JSON.stringify({ demo, versao, atualizadoEm: new Date().toISOString(), ...arrumarTextos(painel) }));
   const { maiorPendente, ...totais } = painel.resumo;
   console.log('Site montado em site/.', totais);
   for (const [nome, { itens, paradas, prioridades, ...n }] of Object.entries(painel.principais)) console.log(`Principais, ${nome}:`, n);

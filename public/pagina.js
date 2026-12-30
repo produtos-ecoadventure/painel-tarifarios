@@ -1,7 +1,7 @@
 // Só desenha. Toda conta é feita antes, em lib/calculos.js.
 const $ = (id) => document.getElementById(id);
 const CLASSE = { 'Recebido': 'recebido', 'Ainda não enviou': 'falta', 'Não emite NF': 'sem-nf', 'Fora do controle': 'fora' };
-const LEGENDA = { 'Recebido': 'Recebido', 'Ainda não enviou': 'Falta enviar', 'Não emite NF': 'Falta, não emite NF', 'Fora do controle': 'Sem linha no controle' };
+const LEGENDA = { 'Recebido': 'Recebido', 'Ainda não enviou': 'Falta enviar', 'Não emite NF': 'Falta, não emite NF', 'Fora do controle': 'Sem linha na planilha' };
 const PRIMEIROS = 30;
 const ABAS = ['servicos', 'hospedagens', 'servicos-pagos', 'hospedagens-pagas', 'emocoes'];
 // Endereços de versões anteriores da página.
@@ -28,7 +28,7 @@ const celula = (classe, titulo, ...filhos) => {
   return td;
 };
 const situacao = (f) => {
-  const texto = el('span', '', f.situacao);
+  const texto = el('span', '', f.situacao === 'Fora do controle' ? LEGENDA[f.situacao] : f.situacao);
   if (f.previsao && !f.recebido) texto.append(el('small', '', `previsão ${f.previsao}`));
   return el('span', 'sit', marca(f.grupo), texto);
 };
@@ -96,7 +96,7 @@ function desenharLista() {
       celula('n', 'Mais Vendidos', f.maisVendidos),
       celula('', '', situacao(f)),
       celula('', 'Nota fiscal', f.notaFiscal),
-      celula('n', 'Linhas com preço', `${f.linhasComValor} de ${f.linhas}`),
+      celula('n', 'Com preço', `${f.linhasComValor} de ${f.linhas}`),
       celula('conferir', '', f.conferir.join('; ')));
   }));
 }
@@ -142,7 +142,7 @@ function desenharPrioridades(p, dados) {
   $(`${p}-prioridades`).replaceChildren(...dados.prioridades.map((n) => {
     const pilha = el('div', 'pilha', ...[...n.grupos].sort((a, b) => ordem.indexOf(a) - ordem.indexOf(b)).map(marca));
     pilha.setAttribute('aria-hidden', 'true');
-    return el('li', '', el('div', 'onde', el('b', '', `Prioridade ${n.prioridade}`), el('small', '', `faltam ${n.faltam} de ${n.total}`)), el('div', 'quanto', pilha));
+    return el('li', '', el('div', 'onde', el('b', '', `Prioridade ${n.prioridade}`), el('small', '', `${n.faltam === 1 ? 'falta' : 'faltam'} ${n.faltam} de ${n.total}`)), el('div', 'quanto', pilha));
   }));
 }
 
@@ -165,7 +165,15 @@ function desenhar() {
   for (const e of document.querySelectorAll('[data-p]')) e.textContent = dentro(painel.principais, e.dataset.p);
   for (const e of document.querySelectorAll('[data-h]')) e.textContent = dentro(painel.hospedagens, e.dataset.h);
   const hora = new Date(painel.atualizadoEm).toLocaleString('pt-BR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'America/Fortaleza' });
-  $('atualizado').textContent = painel.demo ? 'Dados inventados' : `Planilhas lidas em ${hora}`;
+  // A atualização automática atrasa, então a idade da leitura aparece quando passa de uma hora.
+  const horas = Math.floor((Date.now() - new Date(painel.atualizadoEm)) / 36e5);
+  const idade = horas < 1 ? '' : horas < 48 ? `, há ${horas} ${horas === 1 ? 'hora' : 'horas'}` : `, há ${Math.floor(horas / 24)} dias`;
+  $('atualizado').textContent = painel.demo ? 'Dados inventados' : `Planilhas lidas em ${hora}${idade}`;
+  // "falta 1", "faltam 2"
+  for (const e of document.querySelectorAll('[data-falta]')) {
+    const n = dentro(painel, e.dataset.falta);
+    e.textContent = `${n === 1 ? 'falta' : 'faltam'} ${n}`;
+  }
   desenharRotas();
   $('t-sem').replaceChildren(...painel.semServico.map((f) => el('tr', '',
     celula('nome', '', f.fornecedor), celula('', '', f.destino), celula('', '', f.recebido ? 'Recebido' : f.situacao))));
@@ -283,7 +291,7 @@ async function carregar() {
     avisar('');
     desenhar();
   } catch {
-    avisar('Não foi possível carregar os dados. Confira a internet e toque em Atualizar.');
+    avisar('Não foi possível carregar os dados. Confira a internet e toque em Recarregar.');
   } finally {
     $('atualizar').disabled = false;
   }
