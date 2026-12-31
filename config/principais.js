@@ -1,4 +1,4 @@
-// Sakura, BRT e Vila Camurim ficaram de fora a pedido da equipe.
+// Sakura, BRT, Vila Camurim e Victur ficaram de fora a pedido da equipe.
 // Principais fornecedores de 2026, escolhidos pela equipe.
 // A página é pública: não escreva aqui valores pagos, e mantenha a ordem alfabética.
 // "nome" precisa ser igual ao da planilha Solicitação de tarifários 2027 (abas Hospedagens e Receptivos).
@@ -87,7 +87,7 @@ export const servicos = [
   { nome: "Everaldo PHB", prioridade: 3 },
   { nome: "Expresso Guilherme", prioridade: 3 },
   { nome: "Fanttur", prioridade: 2 },
-  { nome: "Fernando Júnior", prioridade: 3 },
+  { nome: "Fernando Júnior", prioridade: 2 },
   { nome: "Francisco Táxi", prioridade: 2 },
   { nome: "Francisco Tutóia", prioridade: 2 },
   { nome: "Frank lanchas", prioridade: 3 },
@@ -128,7 +128,6 @@ export const servicos = [
   { nome: "Trilhas Dunas (Nativos)", prioridade: 3 },
   { nome: "Valdionor", prioridade: 1 },
   { nome: "Vale dos Lençóis", prioridade: 2 },
-  { nome: "Victur (Valquíria)", prioridade: 1 },
   { nome: "VM Experience", prioridade: 3 },
   { nome: "Voar", prioridade: 3 },
   { nome: "Wanderson Deltatur (lancha alto padrão)", prioridade: 3 },

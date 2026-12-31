@@ -26,6 +26,7 @@ Não há dependências nem etapa de build além de `scripts/gerar.js`. Mantenha 
 - `config/planilhas.js`: abas e colunas lidas
 - `config/depara.js`: nomes que mudam de uma planilha para a outra
 - `config/principais.js`: hospedagens e serviços das abas "mais pagos", só com nome e prioridade
+- `config/fora-da-pagina.js`: fornecedores que a equipe tirou da página
 - `config/correcoes-nf.js`: notas fiscais confirmadas pela equipe e ainda erradas na planilha
 - `exemplos/dados.js`: dados inventados do modo demo e dos testes
 - `.github/workflows/publicar.yml`: testes, horários e publicação
@@ -46,7 +47,8 @@ Não há dependências nem etapa de build além de `scripts/gerar.js`. Mantenha 
 - **Mais pagos** é a lista da planilha de valores pagos em 2026. Os valores ficam fora do repositório; o que aparece é a prioridade: 1 para quem soma a primeira metade do total pago, 2 até 80%, 3 para o resto. "Faltam" é todo mundo que não está como Recebido, inclusive quem não tem linha no controle.
 - Na aba Hospedagens não existe a coluna "Tarifário recebido?": vale a situação (coluna I), sem correção nenhuma por cima da planilha (pedido da equipe em 29/12/2026).
 - A coluna Solicitação é ignorada nas duas abas: a equipe já pediu o tarifário a todos. Linha sem situação conta como "Aguardando".
-- Sakura, BRT e Vila Camurim ficam fora dos mais pagos, a pedido da equipe.
+- Sakura, BRT, Vila Camurim e Victur ficam fora dos mais pagos, a pedido da equipe.
+- `config/fora-da-pagina.js` lista quem sai de todas as abas e do budget mesmo estando nas planilhas (Victur, desde 31/12/2026).
 - **Nunca ligue fornecedores por nome parecido sem a equipe confirmar.** Já houve seis casos de fornecedores diferentes, listados em `config/depara.js`.
 
 ## Visual

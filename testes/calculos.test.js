@@ -138,3 +138,10 @@ test('quem não emite nota fiscal some de todas as abas, e a conta continua fech
   for (const campo of ['total', 'recebidos']) assert.equal(Object.values(parcelas).reduce((s, x) => s + x[campo], 0), tabela[campo]);
   assert.ok(n.fornecedores.every((f) => f.situacao !== 'Não emite NF' && f.notaFiscal !== 'Não emite'));
 });
+
+test('quem a equipe tirou da página some das abas e do budget, e a conta fecha', () => {
+  const { naoEmitem, ...n } = montarPainel({ ...exemplo, foraDaPagina: ['BUGGY SOL'], incluirQuemNaoEmite: true });
+  assert.ok(naoEmitem.has('BUGGY SOL'));
+  assert.ok(!n.fornecedores.some((f) => f.fornecedor === 'BUGGY SOL'));
+  assert.equal(n.fornecedores.length, p.fornecedores.length - 1);
+});

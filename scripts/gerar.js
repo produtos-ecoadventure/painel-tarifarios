@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { abas } from '../config/planilhas.js';
 import { depara } from '../config/depara.js';
+import { foraDaPagina } from '../config/fora-da-pagina.js';
 import { correcoesNf } from '../config/correcoes-nf.js';
 import * as principais from '../config/principais.js';
 import { lerCsv, lerServicos, lerControle, lerHospedagens, lerNotaFiscal } from '../lib/leitura.js';
@@ -38,7 +39,7 @@ async function dadosReais() {
   };
   // Aba vazia é sinal de coluna mudada. Melhor manter a página anterior no ar do que publicar zeros.
   for (const [nome, linhas] of Object.entries(dados)) if (!linhas.length) throw new Error(`A leitura de "${nome}" veio vazia. Confira config/planilhas.js.`);
-  return { ...dados, depara, correcoesNf, principais };
+  return { ...dados, depara, correcoesNf, foraDaPagina, principais };
 }
 
 const demo = process.argv.includes('--demo');
