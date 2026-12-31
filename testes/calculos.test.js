@@ -19,6 +19,9 @@ test('observação na célula não vira fornecedor, e a variação do nome é a 
   const lidos = separarFornecedores('CÁSSIO MEDEIROS R$ 1 (Meio período)\n  Valor de um quadriciclo *Não incluso o do guia, precisa ser pago pelo cliente*');
   assert.deepEqual(lidos, [{ nome: 'CÁSSIO MEDEIROS (QUADRI SANTO AMARO)', temValor: true }]);
 });
+test('vaga de fornecedor a definir não é fornecedor', () => {
+  assert.deepEqual(separarFornecedores('GUIA BILÍNGUE (FORNECEDOR A DEFINIR) R$ 1'), []);
+});
 test('valor a definir e custo de guia não contam', () => {
   assert.deepEqual(separarFornecedores('A R$ (A DEFINIR) + GUIA ATÉ 03 PAX R$ 50 = R$ 90'), [{ nome: 'A', temValor: false }]);
 });
